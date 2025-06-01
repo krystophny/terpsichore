@@ -1,3 +1,17 @@
+! Copyright 2025 SPC-EPFL
+!
+! Licensed under the Apache License, Version 2.0 (the "License");
+! you may not use this file except in compliance with the License.
+! You may obtain a copy of the License at
+!
+!     http://www.apache.org/licenses/LICENSE-2.0
+!
+! Unless required by applicable law or agreed to in writing, software
+! distributed under the License is distributed on an "AS IS" BASIS,
+! WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+! See the License for the specific language governing permissions and
+! limitations under the License.
+!----------------------------------------------------------------------
         PROGRAM VMEC2TERPS
 C
 !..  INTERPOLATES OUTPUT FROM VMEC UNIT=8 TO DIFFERENT RADIAL MESH SIZE
@@ -76,7 +90,7 @@ c
       DO 30 J=1,ns
 !.. READ IN GEOMETRY FROM VMEC
            DO 15 MN=1,MPNT
-             if (j .eq. 1) then 
+             if (j .eq. 1) then
              READ(8,*)  ixm(mn), ixn(mn)
                if(ixm(mn)==0 .and. ixn(mn)==0)MN0=mn   !DETERMINE INDEX FOR m=0,n=0
              end if
@@ -113,7 +127,7 @@ CPKM--------------------------------------------------------------------
             PBPC(mn,i)=0.0
             PPPC(mn,i)=0.0
             SIGC(mn,i)=0.0
-            TAUC(mn,i)=0.0            
+            TAUC(mn,i)=0.0
             if (xm==0.0 .and. xn==0.0) then
              DNC(mn,i)=aiota(i)
              PPC(mn,i)=rmu0*pres(i)

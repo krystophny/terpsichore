@@ -1,9 +1,23 @@
+! Copyright 2025 SPC-EPFL
+!
+! Licensed under the Apache License, Version 2.0 (the "License");
+! you may not use this file except in compliance with the License.
+! You may obtain a copy of the License at
+!
+!     http://www.apache.org/licenses/LICENSE-2.0
+!
+! Unless required by applicable law or agreed to in writing, software
+! distributed under the License is distributed on an "AS IS" BASIS,
+! WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+! See the License for the specific language governing permissions and
+! limitations under the License.
+!----------------------------------------------------------------------
 C-----------------------------------------------------------------------
 C /13.07.04/ UHS        LAST MODIFIED 13.05.24/ UHS:  MTASKS_AP  DATA D
 C-----------------------------------------------------------------------
 C
       subroutine MTASKS_AP
-C 
+C
       use tpr_param
       use physeq
       use radfct
@@ -22,17 +36,17 @@ C
       use compam
       use vgreen
       use pammat
-C     
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
 C
 C-----------------------------------------------------------------------
-C.. Local Scalars .. 
+C.. Local Scalars ..
       integer i,j
       integer IEF,NCASE
       real ALAM,ALNORM,RNORM,XNORM,WP,WK
 !
-C.. External Calls .. 
+C.. External Calls ..
       external FILTER, CHECK, PAMERA, ENERGY, PARVEC, RESTOR
      &        , TPRALLOC_S
 C
@@ -51,19 +65,19 @@ C..   SET DIMENSIONS FOR PAMERA
 !      include 'common_compam.inc'
 !      include 'common_copmat.inc'
 !      include 'common_paprpl.inc'
-C 
-C.. Common Blocks .. 
-C... In/Out Status of Common: 
+C
+C.. Common Blocks ..
+C... In/Out Status of Common:
 C     For X to RMU: Maybe Read, Maybe Written
 C     For RMUO: Not Read, Not Written
-C 
-C... Variables in Common Block /EIGVEC/ ... THIS IS IN TPR_MODULE 
+C
+C... Variables in Common Block /EIGVEC/ ... THIS IS IN TPR_MODULE
 !      real X(MD,ND1),Y(MDY,ND),XOLD(MD,ND1),YOLD(MDY,ND),RMU(MD,ND),
 !     &     RMUO(MD,ND)
 !      common /EIGVEC/ X,Y,XOLD,YOLD,RMU,RMUO
-C... In/Out Status of Common: 
+C... In/Out Status of Common:
 C     For A to BU: Maybe Read, Maybe Written
-C 
+C
 C ... Executable Statements ...
       ALAM = 0.0
       ALNORM = 0.0
@@ -74,25 +88,25 @@ C ... Executable Statements ...
       end do
       do i=1,MD
          DT1(i) = 0.0
-         DT2(i) = 0.0	 
-         DTT1(i) = 0.0	 
-         DTT2(i) = 0.0	 
-         DTTY1(i) = 0.0	 
-         DTTY2(i) = 0.0	 
-         XPIVOT(i) = 0.0	 
+         DT2(i) = 0.0
+         DTT1(i) = 0.0
+         DTT2(i) = 0.0
+         DTTY1(i) = 0.0
+         DTTY2(i) = 0.0
+         XPIVOT(i) = 0.0
       end do
       do i=1,2*MD
          SC1(i) = 0.0
-         SC2(i) = 0.0	 
+         SC2(i) = 0.0
       end do
       do i=1,MDY
          DTY1(i) = 0.0
-         DTY2(i) = 0.0	 
-         YPIVOT(i) = 0.0	 
+         DTY2(i) = 0.0
+         YPIVOT(i) = 0.0
       end do
       do i=1,2*MDY
          SCY1(i) = 0.0
-         SCY2(i) = 0.0	 
+         SCY2(i) = 0.0
       end do
       do j=1,MD
          do i=1,MD
@@ -124,7 +138,7 @@ C ... Executable Statements ...
             RY(i,j) = 0.0
         end do
       end do
-C     
+C
 C-----------------------------------------------------------------------
 C
 C
@@ -194,12 +208,12 @@ C-----------------------------------------------------------------------
      &        gssl,gstl,gttl,fbjac,ftpp,fppp,cip,cjp,WP,WK,modelk)
 C
        deallocate(r     , z   , phv  , rs    , zs     , rt   , zt   , rp
-     &           ,zp    , gssl, gstl , gttl  , sigbs  , bjac , bjacs, s  
+     &           ,zp    , gssl, gstl , gttl  , sigbs  , bjac , bjacs, s
      &           ,pth   , fpp , ftp  , fppp  , ftpp   , pp   , cj   , ci
      &           ,cip   , cjp , lfrz , aiota , pvp    , pvpi , am   , ql
      &           ,parkur,gparp, gperp, sigmab, taub   , fbjac, parjp
      &           ,ms    , ns  ,mb    , nb    ,glm     ,vp     )
-C     
+C
 C-----------------------------------------------------------------------
 C
 C     RECPER: RECONSTRUCTS COMPONENTS OF DISPLACEMENTS IN R, Z AND
@@ -256,7 +270,7 @@ C
      &     XPIVOT,YPIVOT,
      &     AI, BI, CC, DI, EI, FI, GI, HI, A, B, C, D, E, F, G, H
      &     ,BA, BB, BC, BD, BE, BF, BG, BH, BU, BL, C7, C8, C10
-     &     ,nsw, nbw, wvac, frg, fzg, fvg                          )  
+     &     ,nsw, nbw, wvac, frg, fzg, fvg                          )
        deallocate (WLK, WPSI, XI, XIO, ETA, ETAO, RMU, RMUO)
 
       end subroutine mtasks_ap

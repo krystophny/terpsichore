@@ -1,11 +1,25 @@
+! Copyright 2025 SPC-EPFL
+!
+! Licensed under the Apache License, Version 2.0 (the "License");
+! you may not use this file except in compliance with the License.
+! You may obtain a copy of the License at
+!
+!     http://www.apache.org/licenses/LICENSE-2.0
+!
+! Unless required by applicable law or agreed to in writing, software
+! distributed under the License is distributed on an "AS IS" BASIS,
+! WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+! See the License for the specific language governing permissions and
+! limitations under the License.
+!----------------------------------------------------------------------
 !      MODULE BLAS3R
 !      CONTAINS
       subroutine xmxm(a,lda,b,ldb,c,ldc)
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
 C.. In/Out Status: Read, Not Written ..
       integer ldb
 C.. In/Out Status: Read, Not Written ..
@@ -18,15 +32,15 @@ C.. In/Out Status: Maybe Read, Not Written ..
       real b(ldb,ldc)
 C.. In/Out Status: Maybe Read, Maybe Written ..
       real c(lda,ldc)
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer k
-C 
-C.. External Calls .. 
+C
+C.. External Calls ..
       external xmxv
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C       call mxm(a,lda,b,ldb,c,ldc)
       do k = 1,ldc
         call xmxv(a,lda,b(1,k),ldb,c(1,k))
@@ -34,11 +48,11 @@ C       call mxm(a,lda,b,ldb,c,ldc)
       end subroutine xmxm
 C****************************************************************************A
       subroutine xmxv(a,lda,x,ldb,y)
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
 C.. In/Out Status: Read, Not Written ..
       integer ldb
 C.. In/Out Status: Read, Not Written ..
@@ -49,12 +63,12 @@ C.. In/Out Status: Maybe Read, Not Written ..
       real x(ldb)
 C.. In/Out Status: Maybe Read, Maybe Written ..
       real y(lda)
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer i,j
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C       call mxv(a,lda,x,ldb,y)
       do i = 1,lda
         y(i) = 0.0
@@ -84,29 +98,29 @@ C                 MATRIX IS NOT SAVED IN THIS CASE
 C
 C--sh-000829      REAL AB(ND,1), SCR(1), DT(2)
 C--sh+000829>>>>>>>>>>
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer ND,N,SCR(*),M,MODE
       real AB(ND,*),DET,EPS
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer I,INFO
-C 
-C.. Local Arrays .. 
+C
+C.. Local Arrays ..
       real DT(2),WORK(ND)
-C 
-C.. External Calls .. 
+C
+C.. External Calls ..
       external SGEDI, SGEFA, SGESL
-C 
+C
 C ... Executable Statements ...
-C 
+C
       do i=1,2
          DT(i) = 0.0
       end do
-C--sh+000829<<<<<<<<<<      
+C--sh+000829<<<<<<<<<<
 C
 C     PERFORM L-U DECOMPOSITION
 C
@@ -127,7 +141,7 @@ C
 C--sh-000831      CALL SGEDI(AB, ND, N, SCR(1), DT, SCR(N+1), 11)
 C--sh+000831>>>>>>>>>>
         call SGEDI(AB,ND,N,SCR(1),DT,WORK(1),11)
-C--sh+000831<<<<<<<<<<                                        
+C--sh+000831<<<<<<<<<<
         DET = DT(1) * (10.0**DT(2))
       end if
       end subroutine xminv
@@ -136,26 +150,26 @@ C****************************************************************************A
 C--sh-000829      INTEGER LDA,N,IPVT(1),JOB
 C--sh-000829      REAL A(LDA,1),DET(2),WORK(1)
 C--sh+000829>>>>>>>>>>
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer LDA,N,IPVT(*),JOB
       real A(LDA,*),DET(2),WORK(*)
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer I,J,K,KB,KP1,L,NM1
       real T,TEN
-C 
-C.. External Calls .. 
+C
+C.. External Calls ..
       external SAXPY, SSCAL, SSWAP
-C 
-C.. Intrinsic Functions .. 
+C
+C.. Intrinsic Functions ..
       intrinsic ABS, MOD
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C
 C     COMPUTE DETERMINANT
@@ -225,11 +239,11 @@ C****************************************************************************A
 C--sh-000829      INTEGER LDA,N,IPVT(1),INFO
 C--sh-000829      REAL A(LDA,1)
 C--sh+000829>>>>>>>>>>
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
 C.. In/Out Status: Read, Not Written ..
       integer LDA
 C.. In/Out Status: Maybe Read, Maybe Written ..
@@ -240,20 +254,20 @@ C.. In/Out Status: Not Read, Maybe Written ..
       integer IPVT(*)
 C.. In/Out Status: Not Read, Overwritten ..
       integer INFO
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer i,J,K,KP1,L,NM1
       real T
-C 
-C.. External Functions .. 
+C
+C.. External Functions ..
       integer ISAMAX
       external ISAMAX
-C 
-C.. External Calls .. 
+C
+C.. External Calls ..
       external SSCAL
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C
 C     GAUSSIAN ELIMINATION WITH PARTIAL PIVOTING
@@ -319,11 +333,11 @@ C****************************************************************************A
 C--sh-000829      INTEGER LDA,N,IPVT(1),JOB
 C--sh-000829      REAL A(LDA,1),B(1)
 C--sh+000829>>>>>>>>>>
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
 C.. In/Out Status: Read, Not Written ..
       integer LDA
 C.. In/Out Status: Maybe Read, Maybe Written ..
@@ -336,20 +350,20 @@ C.. In/Out Status: Maybe Read, Maybe Written ..
       real B(*)
 C.. In/Out Status: Read, Not Written ..
       integer JOB
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer K,KB,L,NM1
       real T
-C 
-C.. External Functions .. 
+C
+C.. External Functions ..
       real SDOT
       external SDOT
-C 
-C.. External Calls .. 
+C
+C.. External Calls ..
       external SAXPY
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
       NM1 = N - 1
       if (JOB .ne. 0) then

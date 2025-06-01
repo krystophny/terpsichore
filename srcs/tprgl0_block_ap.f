@@ -1,3 +1,17 @@
+! Copyright 2025 SPC-EPFL
+!
+! Licensed under the Apache License, Version 2.0 (the "License");
+! you may not use this file except in compliance with the License.
+! You may obtain a copy of the License at
+!
+!     http://www.apache.org/licenses/LICENSE-2.0
+!
+! Unless required by applicable law or agreed to in writing, software
+! distributed under the License is distributed on an "AS IS" BASIS,
+! WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+! See the License for the specific language governing permissions and
+! limitations under the License.
+!----------------------------------------------------------------------
 !      BLOCK TPRGL0
 !      CONTAINS
 CDIRD NOLIST
@@ -930,7 +944,7 @@ C--THE CONDUCTING WALL MODES AND FOURIER AMPLITUDES FOR LHD MODEL.
       if (ivac.eq.0 .or. nowall.le.0) return
 C
       phsign = phip1(nsin) / abs(phip1(nsin))
-!      npwall = npwall * phsign !Changes sign of toroidal mode numbers for LHD 
+!      npwall = npwall * phsign !Changes sign of toroidal mode numbers for LHD
       do i = 1,13
         frwall(i) = 0.
         fzwall(i) = 0.
