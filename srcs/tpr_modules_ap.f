@@ -1,0 +1,417 @@
+      module tpr_param
+C
+!      integer, parameter :: NI=100  !!119  !!256  !!84  !!108  !!160  !!144  !!192  !!72  !!96   !!128    !!!64 !!
+!      integer, parameter :: NJ=173 !!541  !!331     !!421     !!
+!      integer, parameter :: NK=85  !!541 !!84  !!313  !!423    !!
+!      integer, parameter :: NJK=NJ*NK
+!      integer, parameter :: MLMNV=313  !!218  !!213  !!196        !!98
+!      integer, parameter :: MLMNS=349   !!382      !!294      !!76         !!140
+!      integer, parameter :: IVAC=25   !!30 !!64  !!21  !!27  !!40 !!36  !!48 !!18  !!24  !!32   !!16 !!42  !!0
+!      integer, parameter :: MLMNB=438   !!433   !!264   !!459   !!
+!      integer, parameter :: NVI=NI+IVAC
+!      integer, parameter :: LSSL=2535  !!4446        !!1365
+!      integer, parameter :: LSSD=1062 !!2705  !!2905     !!646
+!      integer, parameter :: MMAXDF=230
+!      integer, parameter :: NMAXDF=42
+!      integer, parameter :: MD=MLMNS
+!      integer, parameter :: MDY=MLMNS
+!      integer, parameter :: ND=NVI      
+!      integer, parameter :: ND1=ND+1
+!      integer, parameter :: NA=(MD+MDY)*ND+MD
+      integer :: NI, IVAC, NVI, NJ, NK, NJK, LSSL, LSSD, MMAXDF, NMAXDF,
+     &           MD, MDY, ND, ND1, NA
+C
+!     Added by S. Lazerson for STELLOPT
+      logical :: lrun_error = .false.
+      logical :: lscreen_trp = .true.
+      integer :: iunit_in = 5
+      integer :: iunit_16 = 16
+      integer :: iunit_17 = 17
+      integer :: iunit_eq = 18
+      integer :: iunit_19 = 19
+      integer :: iunit_22 = 22
+      integer :: iunit_23 = 23
+!      real    :: wp_global, wk_global, omega_global, growth_global
+      
+    
+      end module tpr_param
+C
+C 
+C.. ALLOCATE BLOCKS .. 
+C 
+      module AUXSTA
+      use tpr_param
+C
+C... FORMERLY Variables in Common Block /AUXSTA/ ... 
+!      real, allocatable ::
+!     &     A0(:),A1(:),A2(:),A3(:),A4(:),A5(:),A6(:),A7(:)
+      real, allocatable :: 
+     &     C0(:,:,:),C1(:,:,:),C2(:,:,:),
+     &     C3(:,:,:),C4(:,:,:),C5(:,:,:),
+     &     C6(:,:,:),C7(:,:,:),C8(:,:,:),
+     &     C9(:,:,:),C10(:,:,:),C11(:,:,:)
+      end module AUXSTA
+C 
+      module BDERIV
+      use tpr_param
+C
+C... FORMERLY Variables in Common Block /BDERIV/ ... 
+      real , allocatable :: BT(:,:),BP(:,:),BSQ(:,:),SIGBS(:,:)
+      end module BDERIV
+C
+      module BOOFOU
+      use tpr_param
+C
+C... In/Out Status of Common: 
+C     For FR to FZ: Maybe Read, Maybe Written
+C     For FPHV: Not Read, Not Written
+C     For FRI to FZI: Maybe Read, Not Written
+C     For FPHVI to FPARK: Not Read, Not Written
+C     For FVGAM to fvq: Not Read, Not Written
+C 
+C... FORMERLY Variables in Common Block /BOOFOU/ ... 
+      real , allocatable ::
+     &     FR(:,:),FZ(:,:),FPHV(:,:),FRI(:,:),
+     &     FZI(:,:),FPHVI(:,:),FPHVT(:,:),
+     &     FPHVP(:,:),fbsq(:,:),FBJAC(:,:),
+     &     FSIGMB(:,:),FTAUB(:,:),FGPARP(:,:),
+     &     FGPERP(:,:),FSIGBS(:,:),FPARJP(:,:),FPARK(:,:),
+     &     FVGAM(:)  ,FVALF(:)  ,FVB(:)    ,fvq(:)
+      end module BOOFOU
+C 
+      module BOOMET
+      use tpr_param
+C
+C... FORMERLY Variables in Common Block /BOOMET/ ... 
+      real, allocatable ::
+     &     BJAC(:,:),BJACS(:,:),GTTL(:,:),
+     &     GTPL(:,:),GPPL(:,:),GSSL(:,:),
+     &     GSTL(:,:),GSPL(:,:),GSsu(:,:)
+      end module BOOMET
+C
+      module BOORSP
+      use tpr_param
+C
+C... In/Out Status of Common: 
+C     For R to Z: Maybe Read, Maybe Written
+C     For phv: Not Read, Not Written
+C     For RI to phvi: Not Read, Maybe Written
+C     For RT to PHVT: Not Read, Not Written
+C 
+C... FORMERLY Variables in Common Block /BOORSP/ ... 
+      real, allocatable ::
+     &      R(:,:),Z(:,:),phv(:,:),RI(:,:),
+     &     ZI(:,:),phvi(:,:),RT(:,:),ZT(:,:),rs(:,:),
+     &     RP(:,:),ZP(:,:),zs(:,:),RSq(:,:),vkernl(:),
+     &     SIGMAB(:,:),TAUB(:,:),GPARP(:,:),GPERP(:,:),
+     &     PPHOTJ(:,:),PARJP(:,:),PARKUR(:,:),PHVP(:),PHVT(:)
+      end module BOORSP
+C
+      module COLAMN
+      use tpr_param
+C
+C... In/Out Status of Common: 
+C     For AL to dnb: Maybe Read, Maybe Written
+C 
+C... FORMERLY Variables in Common Block /COLAMN/ ... 
+      real, allocatable ::
+     &     AL(:,:),gla(:,:),dna(:,:,:),
+     &     dnb(:,:,:)
+      end module COLAMN
+C
+      module COMERC
+      use tpr_param
+C
+C 
+C... FORMERLY Variables in Common Block /COMERC/ ... 
+      real, allocatable :: BGRADG(:)
+      end module COMERC
+C 
+      module COTSKA
+      use tpr_param
+C
+!
+C... FORMERLY Variables in Common Block /COTSKA/ ... 
+      real, allocatable :: cna(:,:),cnb(:,:) 
+      end module COTSKA
+C
+      module EIGVEC
+      use tpr_param
+C
+C 
+C... FORMERLY Variables in Common Block /EIGVEC/ ... 
+      real, allocatable :: XI(:,:),ETA(:,:),XIO(:,:),
+     &                   ETAO(:,:),RMU(:,:),RMUO(:,:)
+      end module EIGVEC
+C
+      module LAMBDA
+      use tpr_param
+C
+C... In/Out Status of Common: 
+C     For VL to PGTPV: Maybe Read, Maybe Written
+C 
+C... FORMERLY Variables in Common Block /LAMBDA/ ... 
+      real, allocatable ::
+     &     VL(:,:),vlt(:),vlp(:),PSIVT(:),PSIVP(:),
+     &     PGPPV(:),PGTTV(:),PGTPV(:)
+      end module LAMBDA
+C
+      module MAPPIN
+      use tpr_param
+C
+C 
+C... FORMERLY Variables in Common Block /MAPPIN/ ... 
+      real, allocatable ::
+     &     VQ(:),sqgbsq(:),VALF(:),VGAM(:),THV(:),VALFT(:),
+     &     VGAMT(:),VJTOBJ(:)
+      end module MAPPIN
+C
+      module PHYSEQ
+C
+C
+C... In/Out Status of Common: 
+C     For GAM: Not Read, Not Written
+C     For NPER: Maybe Read, Not Written
+C     For PI: Not Read, Not Written
+C     For TPI: Maybe Read, Not Written
+C     For EPS to qvac: Not Read, Not Written
+C     For dsvac: Maybe Read, Not Written
+C     For mms to mm: Not Read, Not Written
+C     For nmin to nmax: Read, Not Written
+C     For rplmin to dsta: Not Read, Not Written
+C     For dth to dtdp: Maybe Read, Not Written
+C     For nsta to djp: Not Read, Not Written
+C 
+C... FORMERLY Variables in Common Block /PHYSEQ/ ... 
+      integer :: NPER,nprocs,mms,nsmin,nsmax,nowall,npwall,mm,nmin,nmax,
+     &        nsta,igreen, MODELK, LMNB0
+      real :: GAM,PI,TPI,EPS,EL,TPONP,parfac,pvac,qvac,dsvac,qn,awall,
+     &     ewall,dwall,gwall,drwal,dzwal,rplmin,xplo,dsta,dth,dph,dtdp,
+     &     omega2,alpha,djp,curfac, wct, walf
+      end module PHYSEQ
+C 
+      module RADFCT
+      use tpr_param
+C
+C... In/Out Status of Common: 
+C     For AM: Not Read, Not Written
+C     For PTH: Maybe Read, Not Written
+C     For PVP to PVPI: Maybe Read, Maybe Written
+C     For FPP to FTP: Maybe Read, Not Written
+C     For PPI to AIOTA: Not Read, Not Written
+C     For VVP: Maybe Read, Maybe Written
+C     For f0 to ftppp: Not Read, Not Written
+C     For WMAGV: Maybe Read, Maybe Written
+C     For WMAG: Not Read, Not Written
+C     For CIV to CJVP: Maybe Read, Maybe Written
+C     For CI to VPP: Not Read, Not Written
+C     For EQUIV: Maybe Read, Maybe Written
+C     For EQUI: Not Read, Not Written
+C     For PARPVI to PARPAV: Not Read, Maybe Written
+C     For s: Maybe Read, Maybe Written
+C 
+C... FORMERLY Variables in Common Block /RADFCT/ ... 
+      real, allocatable ::
+     &     AM(:),PTH(:),PVP(:),PVPI(:),FPP(:),FTP(:),PPI(:),
+     &     PP(:),FPPP(:),FTPP(:),AIOTA(:),VVP(:),f0(:),f1(:),
+     &     f2(:),f3(:),fpppp(:),ftppp(:),WMAGV(:),WMAG(:),CIV(:),
+     &     CJV(:),CIVP(:),CJVP(:),CI(:),CJ(:),CIP(:),CJP(:),
+     &     CIPI(:),CJPI(:),ppp(:),glm(:,:),VP(:),VPP(:),
+     &     EQUIV(:),EQUI(:),PARPVI(:),PARPAV(:),s(:)
+      end module RADFCT
+C
+      module RECD2W
+      use tpr_param
+C
+C 
+C... FORMERLY Variables in Common Block /RECD2W/ ... 
+      real, allocatable ::  WLK(:,:,:),WPSI(:)
+      end module RECD2W
+C
+      module STAMAT
+      use tpr_param
+C
+C 
+C... FORMERLY Variables in Common Block /STAMAT/ ... 
+      real, allocatable ::
+     &     A(:,:,:),B(:,:,:),C(:,:,:),
+     &     D(:,:,:),E(:,:,:),F(:,:,:),
+     &     G(:,:,:),H(:,:,:),BA(:,:,:),
+     &     BB(:,:,:),BC(:,:,:),
+     &     BD(:,:,:),BE(:,:,:),BF(:,:,:),
+     &     BG(:,:,:),BH(:,:,:),BL(:,:,:),
+     &     BU(:,:,:)
+      end module STAMAT
+C
+      module COPMAT
+      use tpr_param
+C
+C... FORMERLY Variables in Common Block /copmat/ ...
+      real, allocatable ::
+     &     AI(:,:,:),BI(:,:,:),Cc(:,:,:),DI(:,:,:),
+     &     EI(:,:,:),FI(:,:,:),GI(:,:,:),HI(:,:,:)
+      end module COPMAT
+C
+      module TRIGGS
+      use tpr_param
+C
+C... In/Out Status of Common: 
+C     For TCOS to TOR: Maybe Read, Maybe Written
+C     For TSS: Not Read, Not Written
+C     For TSC: Maybe Read, Maybe Written
+C     For MX to LMNV: Maybe Read, Not Written
+C     For LMNL: Read, Maybe Written
+C     For LMNB: Read, Not Written
+C     For MS to LMNS: Not Read, Not Written
+C     For lfrz: Not Read, Maybe Written
+C     For lfx: Not Read, Not Written
+C     For lsx to nsx: Maybe Read, Not Written
+C     For lss: Read, Not Written
+C     For cospar to parity: Not Read, Not Written
+C 
+C... FORMERLY Variables in Common Block /TRIGGS/ ... 
+      integer :: LMNV,LMNL,LMNB,LMNS,lss,mpinit
+      real :: cospar,cospr2,parity
+      integer, allocatable ::
+     &        MX(:),NX(:),ML(:),NL(:),MB(:),
+     &        NB(:),MS(:),NS(:),lfrz(:,:),
+     &        lfx(:,:),lsx(:,:,:),msx(:),
+     &        nsx(:)
+      real, allocatable ::
+     &     TCOS(:,:),TSIN(:,:),tsss(:,:),POL(:),
+     &     TOR(:),TSS(:,:),TSC(:,:),QL(:)
+      end module TRIGGS
+C 
+      module VGREEN
+      use tpr_param
+C
+C... FORMERLY Variables in Common Block /VGREEN/ ... 
+      integer, allocatable ::  nsw(:),nbw(:)
+      real, allocatable ::  wvac(:,:),frg(:),fzg(:),fvg(:)
+      end module VGREEN
+C
+      module VMCFOU
+      use tpr_param
+C
+C... In/Out Status of Common: 
+C     For FRV to FZV: Maybe Read, Not Written
+C     For FVL: Maybe Read, Maybe Written
+C     For FVLI to FVJAC: Maybe Read, Not Written
+C     For FSIGMV to FPERPV: Maybe Read, Not Written
+C 
+C... FORMERLY Variables in Common Block /VMCFOU/ ... 
+      real, allocatable ::
+     &     FRV(:,:)  ,FZV(:,:)  ,FVL(:,:),
+     &     FVLI(:,:) ,FVJAC(:,:),FSIGMV(:,:),
+     &     FTAUV(:,:),FPARPV(:,:),FPERPV(:,:)
+      end module VMCFOU
+C
+      module VMCRSP
+      use tpr_param
+C
+C... In/Out Status of Common: 
+C     For RV to RVQ: Maybe Read, Maybe Written
+C     For RVQT: Not Read, Maybe Written
+C     For GTTV to PERPV: Maybe Read, Maybe Written
+C 
+C... FORMERLY Variables in Common Block /VMCRSP/ ... 
+      real, allocatable ::
+     &      RV(:,:),ZV(:,:),RVT(:,:),ZVT(:,:),
+     &     RVP(:,:),ZVP(:,:),RVQ(:,:),RVQT(:,:),
+     &     GTTV(:,:),GTPV(:,:),GPPV(:,:),VJAC(:,:),
+     &     VBT(:,:),VBP(:,:),VBSQ(:,:),SIGMAV(:,:),
+     &     TAUV(:,:),PARPV(:,:),PERPV(:,:)
+      end module VMCRSP
+C
+      module CWALLS
+      use tpr_param
+C 
+C... FORMERLY Variables in Common Block /cwalls/ ... 
+      real :: rmxwal,rinwal,rmxpvi,rinpvi
+      real, allocatable ::
+     &     rwall(:),rtwall(:),rpwall(:),zwall(:),ztwall(:),
+     &     zpwall(:)
+      end module CWALLS
+C 
+      module STAXTR
+      use tpr_param
+C
+C... FORMERLY Variables in Common Block /staxtr/ ... 
+      real, allocatable :: bBL(:,:,:),bBU(:,:,:)
+      end module STAXTR
+C
+      module VACFUN
+      use tpr_param
+C
+C... In/Out Status of Common: 
+C     For rpvi to zsppvi: Not Read, Maybe Written
+C     For rvac: Not Read, Not Written
+C 
+C... FORMERLY Variables in Common Block /vacfun/ ... 
+      real, allocatable ::
+     &     rpvi(:),rppvi(:),rstpvi(:),vpvi(:),vppvi(:),
+     &     vstpvi(:),zpvi(:),zppvi(:),zstpvi(:),rtpvi(:),
+     &     rspvi(:),rsppvi(:),vtpvi(:),vspvi(:),vsppvi(:),
+     &     ztpvi(:),zspvi(:),zsppvi(:),rvac(:)
+      end module VACFUN
+C
+      module WALFOU 
+      use tpr_param
+C
+C... Variables in Common Block /walfou/ ... 
+      integer, allocatable ::  mwall(:),nwall(:)
+      real, allocatable :: frwall(:),fzwall(:)
+      end module WALFOU 
+!
+      module PAPRPL
+C
+C... In/Out Status of Common: 
+C     For LLAMPR: Maybe Read, Not Written
+C     For LVMTPR to LMESHP: Not Read, Not Written
+C     For LMESHV: Maybe Read, Not Written
+C     For LITERS to LPRESS: Not Read, Not Written
+C 
+C... FORMERLY Variables in Common Block /PAPRPL/ ... 
+      integer LLAMPR,LVMTPR,LMETPR,LFOUPR,LLHSPR,LRHSPR,LEIGPR,LEFCPR,
+     &        LXYZPR,LIOTPL,LDW2PL,LEFCPL,LCURRF,LMESHP,LMESHV,LITERS,
+     &        LXYZPL,LEFPLS,LEQVPL,LPRESS
+!      common /PAPRPL/ LLAMPR,LVMTPR,LMETPR,LFOUPR,LLHSPR,LRHSPR,
+!     &                LEIGPR,LEFCPR,LXYZPR,LIOTPL,LDW2PL,LEFCPL,LCURRF,
+!     &                LMESHP,LMESHV,LITERS,LXYZPL,LEFPLS,LEQVPL,LPRESS
+      end module PAPRPL
+!
+      module COMPAM
+!
+C...  Variables in Common Block /COMPAM/ ... 
+      integer :: NEV,NITMAX,M,N,MY,NS2
+      real :: AL0,EPSPAM
+!      common /common_compam/ NEV,NITMAX,AL0,EPSPAM,M,N,MY,NS2
+      end module COMPAM
+C 
+      module AUXINT
+C
+C...  Variables in Common Block /auxint/ ...
+      integer :: NEG,NEGEIG,NIT,NXCOMP,NYCOMP,NXPNEG,NYPNEG
+!      common /common_auxint/ NEG,NEGEIG,NIT,NXCOMP,NYCOMP,NXPNEG,NYPNEG
+      end module AUXINT
+C
+      module PAMMAT
+      use tpr_param
+C
+C... Variables in Common Block /auxint/ ...
+      real, allocatable ::
+     &     BT1(:,:)    ,BT2(:,:)   ,
+     &     BTY1(:,:)   ,BTY2(:,:)  ,
+     &     CTE1(:,:)   ,CTE2(:,:)  ,
+     &     CTY1(:,:)   ,CTY2(:,:)  ,
+     &     DIX(:,:)    ,DIY(:,:)   ,
+     &     DT1(:)      ,DT2(:)     ,DTT1(:) ,
+     &     DTT2(:)     ,DTTY1(:)   ,DTTY2(:),
+     &     DTY1(:)     ,DTY2(:)    ,DX(:,:) ,
+     &     DY(:,:)     ,RPM(:,:)   ,
+     &     RY(:,:)     ,SC1(:)     ,
+     &     SC2(:)      ,SCY1(:)    ,
+     &     SCY2(:)     ,W(:)       ,
+     &     XPIVOT(:)   ,YPIVOT(:)
+!
+      end module PAMMAT

@@ -1,0 +1,57 @@
+#
+#  Makefile 
+#  000725 by Stefan Haberhauer NEC-ESS; modified by Anthony Cooper
+#
+
+# Suffixes rule
+.SUFFIXES :
+.SUFFIXES : .o .f 
+
+# F90 compiler
+#F90 = sxf90
+F90 = gfortran
+
+# options to invalidate environment variable for F90
+#CLEARFLAGS = -clear 
+CLEARFLAGS = 
+
+# F90 user compile options
+#FFLOAT = -float0 -ew -sx4
+#FFLAGS = -w -r8 -i4 -O3 -xT
+FFLAGS = -fdefault-real-8 -O3
+#float2 FFLOAT = -float2 -sx4
+# linker
+LD = ${F90}
+
+# link options
+#LDFLAGS = ${FFLAGS}
+LDFLAGS = ${FFLAGS} -Wl,-framework -Wl,accelerate
+
+# link library
+#LIBRARY = -leispack_64 -lblas_64
+##float2 LIBRARY = -leispack -lblas
+
+EXEC = vmecv92terps.x
+
+FSRCS = vmecv92terps.f
+
+OBJS = 	vmecv92terps.o
+
+${EXEC} : ${OBJS} 
+	${LD} ${CLEARFLAGS} -o ${EXEC} ${LDFLAGS} ${OBJS} ${LIBRARY}
+#
+# General rule
+.f.o :
+	${F90} ${CLEARFLAGS} -c ${FINL} ${FFLAGS} $<
+
+# High optimization
+
+newcase:
+	@rm vmecv92terps.o
+	make
+
+clean :
+	@rm -f ${EXEC} ${OBJS} *.L
+
+
+# Dependencies of FORTRAN source files

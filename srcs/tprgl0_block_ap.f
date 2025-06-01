@@ -1,0 +1,2243 @@
+!      BLOCK TPRGL0
+!      CONTAINS
+CDIRD NOLIST
+!
+C-----------------------------------------------------------------------
+C  07.05.24        LAST MODIFICATION 07.05.24     UHS: tpralloc DATA_b D
+C-----------------------------------------------------------------------
+C
+      subroutine TPRALLOC_B
+C
+      use tpr_param
+C
+      use triggs
+      use vmcrsp
+      use lambda
+      use boomet
+      use bderiv
+      use mappin
+      use boofou
+      use boorsp
+      use colamn
+      use comerc
+      use vacfun
+      use cwalls
+C 
+C... FORMERLY Variables in Common Block /TRIGGS/ ... 
+      allocate ( TCOS(NJK,LMNB),TSIN(NJK,LMNB),tsss(njk,lmnl),
+     &     POL(NJK),TOR(NJK),TSC(max(lssl,lssd),njk))
+C... In/Out Status of Common: 
+C     For RV to RVQ: Maybe Read, Maybe Written
+C     For RVQT: Not Read, Maybe Written
+C     For GTTV to PERPV: Maybe Read, Maybe Written
+C 
+C... FORMERLY Variables in Common Block /VMCRSP/ ... 
+      allocate (RV(NJK,0:NI),ZV(NJK,0:NI),RVT(NJK,0:NI),ZVT(NJK,0:NI),
+     &     RVP(NJK,0:NI),ZVP(NJK,0:NI),RVQ(NJK,0:NI),RVQT(NJK,0:NI),
+     &     GTTV(NJK,0:NI) ,GTPV(NJK,0:NI),GPPV(NJK,0:NI),VJAC(NJK,0:NI),
+     &     SIGMAV(NJK,0:NI),VBT(NJK,0:NI),VBP(NJK,0:NI) ,VBSQ(NJK,0:NI),
+     &     TAUV(NJK,0:NI)  ,PARPV(NJK,0:NI)            ,PERPV(NJK,0:NI),
+     &     stat=ierr21)
+!      common /VMCRSP/ RV,ZV,RVT,ZVT,RVP,ZVP,RVQ,RVQT,GTTV,GTPV,GPPV,
+!     &                VJAC,VBT,VBP,VBSQ
+C... In/Out Status of Common: 
+C     For VL to PGTPV: Maybe Read, Maybe Written
+C 
+C... FORMERLY Variables in Common Block /LAMBDA/ ... 
+      allocate (VL(NJK,NI),vlt(NJK),vlp(NJK),PSIVT(NJK),PSIVP(NJK),
+     &     PGPPV(NJK),PGTTV(NJK),PGTPV(NJK),stat=ierr10)
+!      common /LAMBDA/ VL,vlt,vlp,PSIVT,PSIVP,PGPPV,PGTTV,PGTPV
+C
+C...  FORMERLY Variables in Common Block /BOOMET/ ... 
+      allocate    (BJAC(NJK,0:NvI),BJACS(NJK,0:NI),GTTL(NJK,0:NvI),
+     &     GTPL(NJK,0:NvI),GPPL(NJK,0:NvI),GSSL(NJK,0:NvI),
+     &     GSTL(NJK,0:NvI),GSPL(NJK,0:Nvi),GSsu(NJK,0:NvI),stat=ierr4)
+!      common /BOOMET/ BJAC,BJACS,GTTL,GTPL,GPPL,GSSL,GSTL,GSsu
+C 
+C... FORMERLY Variables in Common Block /BDERIV/ ... 
+      allocate (BT(NJK,0:NI),BP(NJK,0:NI),BSQ(NJK,0:NI),SIGBS(NJK,0:NI),
+     &          stat=ierr2)
+!      common /BDERIV/ BT,BP,BSQ,SIGBS
+C 
+C... FORMERLY Variables in Common Block /MAPPIN/ ... 
+      allocate (VQ(NJK),sqgbsq(0:ni),VALF(NJK),VGAM(NJK),THV(NJK),
+     &     VALFT(NJK),VGAMT(NJK),VJTOBJ(NJK),stat=ierr11)
+!      common /MAPPIN/ VQ,sqgbsq,VALF,VGAM,THV,VALFT,VGAMT,VJTOBJ
+C 
+C... FORMERLY Variables in Common Block /BOOFOU/ ... 
+!      allocate(FR(LMNB,NI),FZ(LMNB,NI),FPHV(LMNB,NI),FPHVT(LMNB,NI),
+!     &         FPHVP(LMNB,NI) ,fbsq (lmnb,ni)       ,FBJAC(LMNB,0:NI),
+!     &         FSIGMB(LMNB,NI),FTAUB(LMNB,NI)       ,FGPARP(LMNB,NI),
+!     &         FGPERP(LMNB,NI),FPHVI(LMNB,0:NI)     ,FSIGBS(LMNB,0:NI),
+!     &         FPARJP(LMNB,NI),FPARK(LMNB,NI)       ,stat=ierr3)
+!      common /BOOFOU/ FR,FZ,FPHV,FRI,FZI,FPHVI,FPHVT,FPHVP,fbsq,FBJAC,
+C... In/Out Status of Common: 
+C     For FR to FZ: Maybe Read, Maybe Written
+C     For FPHV: Not Read, Not Written
+C     For FRI to FZI: Maybe Read, Not Written
+C     For FPHVI to FPARK: Not Read, Not Written
+C 
+C... FORMERLY Variables in Common Block /BOOFOU/ ... 
+      allocate(FRI(LMNB,0:NI),     FZI(LMNB,0:NI),
+     $        FR(LMNB,NI),FZ(LMNB,NI),FPHV(LMNB,NI),FPHVT(LMNB,NI),
+     &        FPHVP(LMNB,NI) ,fbsq (lmnb,ni)       ,FBJAC(LMNB,0:NI),
+     &        FSIGMB(LMNB,NI),FTAUB(LMNB,NI)       ,FGPARP(LMNB,NI),
+     &        FGPERP(LMNB,NI),FPHVI(LMNB,0:NI)     ,FSIGBS(LMNB,0:NI)
+     &       ,FPARJP(LMNB,NI),FPARK(LMNB,NI)
+     &       ,FVGAM(LMNB),FVALF(LMNB),FVB(LMNB) ,fvq(lmnb)
+     &       ,stat=ierr3)
+!      common /BOOFOU/ FR,FZ,FPHV,FRI,FZI,FPHVI,FPHVT,FPHVP,fbsq,FBJAC,
+!     &                FBS
+C... In/Out Status of Common: 
+C     For R to Z: Maybe Read, Maybe Written
+C     For phv: Not Read, Not Written
+C     For RI to phvi: Not Read, Maybe Written
+C     For RT to PHVT: Not Read, Not Written
+C 
+C... FORMERLY Variables in Common Block /BOORSP/ ... 
+      allocate (      R(NJK,0:NI),Z(NJK,0:NI),phv(njk,ni),RI(NJK,0:NI),
+     &     ZI(NJK,0:NI),phvi(njk,0:ni),RT(NJK,NI),ZT(NJK,NI),rs(njk,ni),
+     &     RP(NJK,NI),ZP(NJK,NI),zs(njk,ni),RSq(NJK,NI),vkernl(njk),
+     &     SIGMAB(NJK,NI),TAUB(NJK,NI) ,GPARP(NJK,NI) ,GPERP(NJK,NI),
+     &     PPHOTJ(NJK,NI),PARJP(NJK,NI),PARKUR(NJK,NI),
+     &     PHVP(njk)     ,PHVT(njk)    , stat=ierr5)
+!      common /BOORSP/ R,Z,phv,RI,ZI,phvi,RT,ZT,rs,RP,ZP,zs,RSq,vkernl,
+!     &                PHVP,PHVT
+C... In/Out Status of Common: 
+C     For AL to dnb: Maybe Read, Maybe Written
+C 
+C... FORMERLY Variables in Common Block /COLAMN/ ... 
+      allocate  (AL(lmnb-1,lmnb+2),gla(3,lssl),dna(lmnb-1,2,lmnb-1),
+     &     dnb(lmnb-1,2,lmnb-1),stat=ierr6)
+!     common /COLAMN/ AL,gla,dna,dnb
+C 
+C... FORMERLY Variables in Common Block /COMERC/ ... 
+      allocate (BGRADG(njk),stat=ierr7)
+!     common /COMERC/ BGRADG
+C 
+C... In/Out Status of Common: 
+C     For rpvi to zsppvi: Not Read, Maybe Written
+C     For rvac: Not Read, Not Written
+C 
+C... FORMERLY Variables in Common Block /vacfun/ ... 
+      allocate (rpvi(njk),rppvi(njk),rstpvi(njk),vpvi(njk),vppvi(njk),
+     &     vstpvi(njk),zpvi(njk),zppvi(njk),zstpvi(njk),rtpvi(njk),
+     &     rspvi(njk),rsppvi(njk),vtpvi(njk),vspvi(njk),vsppvi(njk),
+     &     ztpvi(njk),zspvi(njk),zsppvi(njk),rvac(njk),stat=ierr24)
+!      common /vacfun/ rpvi,rppvi,rstpvi,vpvi,vppvi,vstpvi,zpvi,zppvi,
+!     &                zstpvi,rtpvi,rspvi,rsppvi,vtpvi,vspvi,vsppvi,
+!     &                ztpvi,zspvi,zsppvi,rvac
+C 
+C... FORMERLY Variables in Common Block /cwalls/ ... 
+      allocate (rwall(njk),rtwall(njk),rpwall(njk),zwall(njk),
+     &     ztwall(njk),zpwall(njk),stat=ierr22)
+!      common /cwalls/ rwall,rtwall,rpwall,zwall,ztwall,zpwall,rmxwal,
+!     &                rinwal,rmxpvi,rinpvi
+!
+      end subroutine TPRALLOC_B
+CDIRD NOLIST
+!
+C-----------------------------------------------------------------------
+C  07.05.24        LAST MODIFICATION 07.05.24     UHS: tpralloc_a DATA D
+C-----------------------------------------------------------------------
+C
+      subroutine TPRALLOC_A
+C
+      use tpr_param
+C
+      use triggs
+      use auxsta
+      use stamat
+      use cotska
+      use staxtr
+C
+      save
+C 
+C.. ALLOCATE BLOCKS .. 
+C 
+C... FORMERLY Variables in Common Block /AUXSTA/ ... 
+!      allocate
+!     &     (A0(NJK),A1(NJK),A2(NJK),A3(NJK),A4(NJK),A5(NJK),A6(NJK),
+!     &      A7(NJK),stat=ierr28)
+      allocate 
+     &     (C0(LMNS,LMNS,NI),C1(LMNS,LMNS,NvI),C2(LMNS,LMNS,NvI),
+     &     C3(LMNS,LMNS,NvI),C4(LMNS,LMNS,NvI),C5(LMNS,LMNS,NvI),
+     &     C6(LMNS,LMNS,NvI),C7(LMNS,LMNS,NI),C8(LMNS,LMNS,NI),
+     &     C9(LMNS,LMNS,NI),C10(lmns,lmns,NI),C11(LMNS,LMNS,NI),
+     &     stat=ierr1)
+!      common /AUXSTA/ C0,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10
+C 
+C... FORMERLY Variables in Common Block /STAMAT/ ... 
+      allocate 
+     &    (A(LMNS,LMNS,NvI),B(LMNS,LMNS,0:NvI),C(LMNS,LMNS,NvI),
+     &     D(LMNS,LMNS,NvI),E(LMNS,LMNS,NvI),F(LMNS,LMNS,NvI),
+     &     G(LMNS,LMNS,NvI),H(LMNS,LMNS,NvI),BA(LMNS,LMNS,NvI),
+     &     BB(LMNS,LMNS,0:NvI),BC(LMNS,LMNS,NvI),
+     &     BD(LMNS,LMNS,NvI),BE(LMNS,LMNS,NvI),BF(LMNS,LMNS,NvI),
+     &     BG(LMNS,LMNS,NvI),BH(LMNS,LMNS,NvI),BL(LMNS,LMNS,NvI),
+     &     BU(LMNS,LMNS,NvI),stat=ierr14)
+!      common /STAMAT/ A,B,C,D,E,F,G,H,BA,BB,BC,BD,BE,BF,BG,BH,BL,BU
+C 
+C... FORMERLY Variables in Common Block /staxtr/ ... 
+      allocate ( bBL(LMNS,LMNS,NvI),bBU(LMNS,LMNS,NvI),stat=ierr23)
+!      common /staxtr/ bBL,bBU
+C 
+C... FORMERLY Variables in Common Block /COTSKA/ ... 
+      allocate (cna(6,0:lssd),cnb(6,0:lssd),stat=ierr8)
+!      common /COTSKA/ cna,cnb
+      end subroutine TPRALLOC_A
+CDIRD NOLIST
+!
+C-----------------------------------------------------------------------
+C  13.05.24        LAST MODIFICATION 13.05.24     UHS: tpralloc_s DATA D
+C-----------------------------------------------------------------------
+C
+      subroutine TPRALLOC_S
+C
+      use tpr_param
+C
+      use pammat
+      use copmat
+      use vgreen
+      use eigvec
+      use recd2w
+C
+      save
+C 
+!      
+      allocate(BT1(MD,MD)   ,BT2(MD,MD)    ,
+     &          BTY1(MD,MD)  ,BTY2(MD,MD)   ,
+     &          CTE1(MD,MD)  ,CTE2(MD,MD)   ,
+     &          CTY1(MD,MDY) ,CTY2(MD,MDY)  ,
+     &          DIX(MD,ND1)  ,DIY(MDY,ND)   ,
+     &          DT1(MD)      ,DT2(MD)       ,DTT1(MD)  ,
+     &          DTT2(MD)     ,DTTY1(MD)     ,DTTY2(MD) ,
+     &          DTY1(MDY)    ,DTY2(MDY)     ,DX(MD,ND1),
+     &          DY(MDY,ND)   ,RPM(MD,ND1)   ,
+     &          RY(MDY,ND)   ,SC1(2*MD)     ,
+     &          SC2(2*MD)    ,SCY1(2*MDY)   ,
+     &          SCY2(2*MDY)  ,W(NA)         ,
+     &          XPIVOT(MD)   ,YPIVOT(MDY)   ,stat=ierr24               )
+C 
+      allocate (AI(MD,MD,ND),BI(MD,MD,ND1),Cc(MD,MD,ND),
+     &     DI(MDY,MDY,ND),EI(MD,MDY,ND),FI(MDY,MD,ND),GI(MDY,MD,ND),
+     &     HI(MD,MDY,ND) ,stat=ierr25)
+!
+C--   ARRAYS FOR GREEN'S FUNCTIOM VACUUM  (not fully implemented)
+      allocate (nsw(MD), nbw(lmnb))
+      allocate (wvac(MD,MD),frg(lmnb),fzg(lmnb),fvg(lmnb))
+C...  FORMERLY Variables in Common Block /RECD2W/ ...
+      allocate ( WLK(MD,MD,NvI),WPSI(NvI))
+C... FORMERLY Variables in Common Block /EIGVEC/ ... 
+      allocate (XI(MD,0:NvI),ETA(MD,NvI),XIO(MD,0:NvI),
+     &     ETAO(MD,NvI),RMU(MD,NvI),RMUO(MD,NvI))
+C     
+      end subroutine TPRALLOC_S
+C     DIRD NOLIST
+C-----------------------------------------------------------------------
+C /20.09/89/ UHS        LAST MODIFIED /14.06.16/ UHS: EQINVMF DATA D
+C-----------------------------------------------------------------------
+C
+      subroutine EQINVM
+C
+      use tpr_param
+      use physeq
+      use radfct
+      use triggs
+      use paprpl
+      use vmcfou
+      use cwalls
+      use walfou
+C 
+C.. Implicits .. 
+      implicit none
+C 
+C.. Local Scalars .. 
+      integer i,IFSQ,insol,J,K,KPRES,L,lc,LCL,LCX,lr,M0,MN,MN0,MPNT,
+     &        MPOL,MRZ,MSOLOV,mtbl,mxdif,N0,NIT,NPERIODS,NRHO,
+     &        NRZ,NSI,NSIN,ntbl,NTHSOL,NTOR,NTOR0,nxdif,nzero,m,n
+      character zdat1*24,zdat3*24
+      real AIOTAX,AR,ASP,BTOR0,DVDSJ,ELONG,
+     &     ENM1,EP2,FLAMP,GMN,PHIPAM,phsign,PRAX,PSIB,qonax,
+     &     RHO,rhohaf,RSOL,signz,THETA,TWO,VOLI,xlc,XM,XN,XRC,XZC
+     &    ,SMNC,TMNC,PBMNC,PPMNC
+C 
+C.. Local Arrays .. 
+      integer IP_997, IP_36, IP_30, IP_999
+      parameter( IP_997=997, IP_36=36, IP_30=30, IP_999=999 )
+C.. External Calls .. 
+      external fdate
+C 
+C.. Intrinsic Functions .. 
+      intrinsic ATAN, COS, NINT, REAL, abs, sqrt, SUM
+!      include 'tprcom.inc'
+C 
+C ... Executable Statements ...
+      real, allocatable :: AIOTAH(:) ,AMASS(:) ,PRES(:) ,PHIP1(:),VOL(:)
+     &                    ,VPMOM(:)
+      real, allocatable :: FLI(:,:,:)  ,RF(:,:,:)  ,ZF(:,:,:),VJB(:,:,:)
+     &                    ,SMNF(:,:,:) ,TMNF(:,:,:)
+     &                    ,PBMNF(:,:,:),PPMNF(:,:,:)
+       allocate (       FLI(0:IP_36,-IP_30:IP_30,IP_997)
+     &              ,    RF(0:IP_36,-IP_30:IP_30,IP_997)
+     &              ,    ZF(0:IP_36,-IP_30:IP_30,IP_997)
+     &              ,   VJB(0:IP_36,-IP_30:IP_30,IP_997)
+     &              ,  SMNF(0:IP_36,-IP_30:IP_30,IP_997)
+     &              ,  TMNF(0:IP_36,-IP_30:IP_30,IP_997)
+     &              , PBMNF(0:IP_36,-IP_30:IP_30,IP_997)
+     &              , PPMNF(0:IP_36,-IP_30:IP_30,IP_997))
+      allocate ( AIOTAH(IP_997),AMASS(IP_997),PRES(IP_997),PHIP1(IP_997)
+     &           ,   VOL(IP_997),VPMOM(IP_997))
+      MPNT = 0
+      MSOLOV = 0
+      NRHO = 0
+      NTHSOL = 0
+      zdat1 = ' '
+      AR = 0.0
+      ASP = 0.0
+      BTOR0 = 0.0
+      ELONG = 0.0
+      ENM1 = 0.0
+      EP2 = 0.0
+      do i=1,IP_997
+         AIOTAH(i) = 0.0
+         AMASS(i) = 0.0	 
+         PHIP1(i) = 0.0	 
+         PRES(i) = 0.0	 
+         AMASS(i) = 0.0	 
+         VOL(i) = 0.0	 
+         VPMOM(i) = 0.0	 
+      end do
+      do k=1,IP_997
+         do j=-IP_30,IP_30
+            do i=0,IP_36
+               FLI(i,j,k)   = 0.0
+               RF(i,j,k)    = 0.0
+               VJB(i,j,k)   = 0.0
+               ZF(i,j,k)    = 0.0
+               SMNF(i,j,k)  = 0.0
+               TMNF(i,j,k)  = 0.0
+               PBMNF(i,j,k) = 0.0
+               PPMNF(i,j,k) = 0.0
+            end do
+         end do
+      end do
+C 
+C
+C
+C-----------------------------------------------------------------------
+C     ---- INPUT FORMATTED -----
+C     READ TABLE OF BC - COEFF AND PRESET MB AND NB
+C     READ VMEC OUTPUT FROM 18 AND PRESET MX,NX,ML AND NL
+C     ---- VMEC89 ----- /03.11.89/ -------
+C-----------------------------------------------------------------------
+C
+C     initialise parameters
+      nzero = 0
+!      NI = 24
+C     PI   = 3.1415926535898  D0
+      NI = 24
+      IVAC= 6
+      NJ = IP_999
+      NK = IP_999
+      LSSL= 776
+      LSSD=1223
+      MMAXDF= 80
+      NMAXDF= 26
+      PI = 4.0 * ATAN(1.0)
+      TPI = 2 * PI
+      alpha = 0.
+      djp = 0.
+      leigpr = 0
+C
+      insol = 1
+      mm = 3
+      nmin = 0
+      nmax = 0
+      nprocs = 1
+ 1000 format (15x,a8,//)
+C      READ (5,1000) zdat(3)
+      read (iunit_in,1000) zdat3
+! 1008 format (5x,8i6,/////)
+      read (iunit_in,1008) mm, nmin, nmax, mms, nsmin,nsmax,nprocs,insol
+ 1008 format (5x,8i6,//)
+      read (iunit_in,1017)NJ, NK, IVAC, LSSL, LSSD, MMAXDF, NMAXDF
+ 1017 format (5x,5i6,2i7,/////)
+C     INPUT FOR SOLOV'EV EQUILIBRIA
+C--sh-000831      QONAX  = 0.35
+      if (INSOL .gt. 0) then
+        if (insol .eq. 1) then
+ 1010     format (
+     &    5x,'Solov ev Equilibria with radial variable as radius')
+          IF (lscreen_trp) write (6,1010)
+        end if
+        if (insol .eq. 2) then
+ 1011     format (
+     &    5x,'Solov ev Equilibria with radial variable as volume')
+          IF (lscreen_trp) write (6,1011)
+        end if
+!        NRHO = NI + 1
+        NRHO = 49
+        ENM1 = 1.0
+!        MSOLOV = MLMNV - 1
+        MSOLOV = 10
+        NTHSOL = 200
+        AR = 1.0
+        BTOR0 = 1.0
+        ASP = 3.
+        ELONG = 1.0
+        GAM = 0.
+        wct = 0.0001
+      end if
+C
+      rewind (iunit_eq)
+      if (INSOL .eq. 0) then
+C
+C--sh-000831      IF (LIOTPL.EQ.1) THEN
+C--sh-000831      DO 37 J=1,NSIN
+C--sh-000831 37   AIOTAH(J)=AIOTA(J)/NPER
+Cplot       CALL RADPLO (NI,AIOTAH,        'IOTA$', 1,0)
+C--sh-000831      ENDIF
+C
+ 40     format (1x,1pe22.12,1x,1p3e12.5,8i4,i1)
+        IF (lscreen_trp) write(6,*) 'READING VMEC EQUILIBRIUM'
+        read (iunit_eq,40)
+     &       VOLI, GAM, ENM1, alpha, MPNT, NRHO, MPOL, NTOR, NTOR0, MN0,
+     &       NIT, IFSQ, KPRES
+      end if
+!       WRITE (16,40)VOLI,GAM,ENM1,alpha  ,MPNT,NRHO,MPOL,
+!     &  NTOR,NTOR0,MN0,NIT,IFSQ,KPRES
+C ....   ALPHA .NE. 0  CORRESPONDS ONLY TO HELICAL SYMMETRY.
+      NPERIODS = NINT(1/ENM1)
+      NPER = NPERIODS
+      NSIN = NRHO - 1
+      NSI = NSIN
+      NI  = NSI
+      NVI = NI  + IVAC
+      NJK = NJ * NK
+      dth = 1. / nj
+      dph = 1. / nk
+      dtdp = dth * dph
+      if (NRHO>IP_997 .or. NJ>IP_999 .or. NK>IP_999) then
+         if (lscreen_trp) write(6,*) 'Either NRHO=',nrho,' NJ=',NJ,
+     &   ' or NK=',NK, 'exceeds bounds'
+      stop
+      end if
+C       call fdate(zdat(1))
+CNEC-SX4      call fdate(zdat1)
+      call fdate(zdat1)
+ 1001 format (
+     &//1x,
+     &'###### TERPSICHORE #########  EQINVM  ######### TERPSICHORE ##',
+     &'## '
+     &,/8x,a24,3x,a24,/,//4x,'NIM',3x,'IVAC',3x,'NJ',4x,'NK',4x,'MM',2x,
+     &     'NMIN',2x,'NMAX',2x,'LSSL',3x,'LSSD',2x,'MMAXDF',1x,'NMAXDF'
+     & //1x,i6,7i6,4i7,//4x,'TABLE OF R AND Z COEFFICIENTS',
+     &/)
+C-CRAY      call date(zdat1)
+C      call clock(zdat(2))
+C      CALL DATJOB (ZDAT)
+C      WRITE (16,1001) (ZDAT(K),K=1,3),NSI,ivac,NJ,NK,MM,NMIN,NMAX
+C      WRITE ( 6,1001) (ZDAT(K),K=1,3),NSI,ivac,NJ,NK,MM,NMIN,NMAX
+      write (iunit_16,1001)ZDAT1,ZDAT3, NSI, ivac, NJ, NK, MM, NMIN,NMAX
+     &          ,LSSL, LSSD, MMAXDF, NMAXDF
+      IF (lscreen_trp) write (6,1001) ZDAT1, ZDAT3, NSI, ivac, NJ, NK,
+     &                     MM, NMIN, NMAX,LSSL, LSSD, MMAXDF, NMAXDF
+ 1021 format (//4x,'TABLE OF BOOZER MODE COEFFICIENTS',/)
+      write (iunit_16,1021)
+      IF (lscreen_trp) write (6,1021)
+ 1002 format (3x,'M=  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 ...N',/)
+C
+C     READ MATRIX, CONTAINING THE WANTED MODE NUMBERS FOR R AND Z
+C     IF (LFRZ(M,N) = 1, LMNB   = LMNB  +1, M/N(LMNB) = M/N
+C
+      write (iunit_16,1002)
+      IF (lscreen_trp) write (6,1002)
+      allocate (lfrz(0:MMAXDF/2,-NMAXDF:NMAXDF))
+C     
+      do N = NMIN,NMAX
+C
+ 1003   format (5x,37i2,i3)
+C
+        read (iunit_in,1003) (LFRZ(M,N), M = 0,36)
+ 1004   format (6x,37i2,i3)
+        write (iunit_16,1004) (LFRZ(M,N), M = 0,36), N
+        IF (lscreen_trp) write (6,1004) (LFRZ(M,N), M = 0,36), N
+      end do
+ 1006 format (//,4i12,//,4i12,//,4i12,//,4i12,//,4i12)
+C
+C     READ PRINT AND PLOT PARAMETERS
+C
+C
+C     PAPRPL: PRINT & PLOT SWITCHES
+C
+      read (iunit_in,1006)
+     &     LLAMPR, LVMTPR, LMETPR, LFOUPR, LLHSPR, LRHSPR, LEIGPR,
+     &     LEFCPR, LXYZPR, LIOTPL, LDW2PL, LEFCPL, LCURRF, LMESHP,
+     &     LMESHV, LITERS, LXYZPL, LEFPLS, LEQVPL, LPRESS
+      write (iunit_16,1006)
+     &      LLAMPR, LVMTPR, LMETPR, LFOUPR, LLHSPR, LRHSPR, LEIGPR,
+     &      LEFCPR, LXYZPR, LIOTPL, LDW2PL, LEFCPL, LCURRF, LMESHP,
+     &      LMESHV, LITERS, LXYZPL, LEFPLS, LEQVPL, LPRESS
+ 1007 format (//,1p6e12.4,5x,i2)
+C
+      IF (LPRESS == 2)       THEN
+       IF (lscreen_trp) write (6,1012)
+        ELSE 
+       IF (lscreen_trp) write (6,1013)
+      END IF
+ 1012 format(//,'   PRESSURE GRADIENT FROM VMEC USED :: LPRESS=2')
+ 1013 format(//,'   PRESSURE GRADIENT RECONSTRUCTED FROM RADIAL
+     & FORCE BALANCE')
+ 1014 format(//,'  PARALLEL CURRENT COMPUTED FROM GEOMETRY :: LCURRF=9')
+ 1020 format(//,'  PARALLEL CURRENT COMPUTED FROM CHARGE CONSERVATION')
+      IF (LCURRF == 9) THEN
+       IF (lscreen_trp) write (6,1014)
+        ELSE
+       IF (lscreen_trp) write (6,1020)
+      END IF
+      read (iunit_in,1007) pvac, parfac, qonax, qn, dsvac, qvac, nowall
+      read (iunit_in,1007) awall, ewall, dwall, gwall,drwal,dzwal,npwall
+ 1015 format (//,1p5e12.4)
+      read (iunit_in,1015) rplmin, xplo, djp, wct, curfac
+      AIOTAX = 1.0 / QONAX
+      if (ivac.ne.0.and.pvac.le.1.0 .or. qvac.le.1.0) stop
+ 1016 format (
+     &/
+     &'   QN   QONAX  AIOTAX  PARFAC SVMAX - 1    PVAC      QVAC',
+     &'      NOWALL'
+     &,/1x,1f4.1,3f8.4,1p3e10.3,i8/)
+C
+      IF (lscreen_trp) write (6,1016)
+     &      QN, QONAX, aiotax, parfac, dsvac, pvac, qvac, nowall
+      write (iunit_16,1016)
+     &      QN, QONAX, aiotax, parfac, dsvac, pvac, qvac, nowall
+ 1018 format (
+     &/
+     &' npwall    awall     ewall     dwall     gwall     drwal ',
+     &'    dzwal'
+     &,/1x,i4,3x,1p6e10.3,/)
+      IF (lscreen_trp) write(6,1018) npwall, awall, ewall, dwall, gwall,
+     &                               drwal, dzwal
+      write(iunit_16,1018)npwall, awall, ewall, dwall, gwall,drwal,dzwal
+ 1019 format ('rplmin =',1p1e12.4,' xplo =',1p1e12.4,' djp =',1p1e12.4,
+     &' wct =',1p1e12.4,' curfac=',1p1e12.4/)
+      IF (lscreen_trp) write (6,1019) rplmin, xplo, djp, wct ,curfac
+      write (iunit_16,1019) rplmin, xplo, djp, wct ,curfac
+C
+      LMNV = MPNT
+      LMNB = 0
+      LMNL = 0
+C.. COMPUTE NUMBER OF BOOZER MODES FROM INPUT TABLE
+       do M = 0,MM
+         do N = NMIN,NMAX
+           if (LFRZ(M,N) .ne. 0)            LMNB = LMNB + 1
+         end do
+       end do
+C... FORMERLY Variables in Common Block /TRIGGS/ ... 
+      allocate (MX(LMNV),NX(LMNV),ML(LMNB-1),NL(LMNB-1),
+     &     MB(LMNB),NB(LMNB),
+     &     lfx(-MMAXDF:MMAXDF,-NMAXDF:NMAXDF),
+     &     lsx(-MMAXDF:MMAXDF,-NMAXDF:NMAXDF,0:1),
+     &      msx(max(lssl,lssd)),  nsx(max(lssl,lssd)))
+C
+C...  Reinitialise LMNB
+      LMNB = 0
+      do M = 0,MM
+        do N = NMIN,NMAX
+C
+C        WRITE(6,*) M,N,LFRZ(M,N)
+C       WRITE(16,*) M,N,LFRZ(M,N)
+          if (LFRZ(M,N) .ne. 0) then
+            LMNB = LMNB + 1
+C        WRITE(6,*)M,N,LMNB,LFRZ(M,N)
+C       WRITE(16,*)M,N,LMNB,LFRZ(M,N)
+            MB(LMNB) = M
+            NB(LMNB) = N * NPER
+C
+C     COMPUTE LAMBDA WITH BC SET
+            if (M.ne.0 .or. N.ne.0) then
+              LMNL = LMNL + 1
+              ML(LMNL) = M
+              NL(LMNL) = N * NPER
+            end if
+          end if
+C     WRITE (16,*)LMNB,LMNL
+        end do
+      end do
+C
+C     WRITE (16,*)LMNB,LMNL
+C... FORMERLY Variables in Common Block /RADFCT/ ... 
+      allocate (AM(NI),PTH(NI),PVP(NI),PVPI(NI),FPP(NI+1),FTP(NI+1),
+     &     PPI(NI),PP(NI),FPPP(NI+1),FTPP(NI+1),AIOTA(NI),VVP(NI),
+     &     f0(ni),f1(ni),f2(ni),f3(ni),fpppp(ni),ftppp(ni),WMAGV(NI),
+     &     WMAG(NI),CIV(NI),CJV(NI),CIVP(NI),CJVP(NI),CI(NI),CJ(NI),
+     &     CIP(NI),CJP(NI),CIPI(NI),CJPI(NI),ppp(ni),glm(ni,4),VP(NvI),
+     &     VPP(NI),EQUIV(NI),EQUI(NI),PARPVI(NI),PARPAV(NI),s(0:nvi))
+C
+C... FORMERLY Variables in Common Block /VMCFOU/ ... 
+      allocate (FRV(LMNV,0:NI),FZV(LMNV,0:NI) ,FVL(LMNB,NI),
+     &     FVLI(LMNB,0:NI) ,FVJAC(LMNB,0:NI)  ,FSIGMV(LMNV,0:NI),
+     &     FTAUV(LMNV,0:NI),FPARPV(LMNV,0:NI) ,FPERPV(LMNV,0:NI))
+!     
+      M0 = 0
+      N0 = 0
+      LCX = 0
+      LCL = 0
+C
+      if (INSOL .eq. 0) then
+        xlc = 0. !
+        do J = 1,NRHO
+C--sh-000831        LJ=(J-1)*MPNT
+          do MN = 1,MPNT
+C--sh-000831 50     FORMAT(1X,1P5E14.6,I3)
+C--sh-000831 51     FORMAT(1X,1P2E10.2,1P2E22.14)
+ 52         format (1x,1p5e22.14)
+ 53         format (1x,1p4e22.14)
+! 52         format (1x,1p5e14.6)
+            read (iunit_eq,52) XM, XN, XRC, XZC, GMN
+            read (iunit_eq,53) SMNC, TMNC, PBMNC, PPMNC
+C       IF ( J.LE.2.OR.J.GE.NRHO-2)
+C    $  WRITE(16,50)  XM, XN, XRC, XZC, GMN*VFVM, J
+C    $  WRITE( 6,50)  XRC, XZC, XLC, XM, XN, J
+C--sh-000831        NXM = XN/ NPER
+            NRZ = nINT(XN/NPER)
+            MRZ = nINT(XM)
+C
+C     PRESET INDIRECT INDEX ARRAYS FOR EQ. COOR.
+C
+            if (J .eq. 2) then
+C
+              LCX = LCX + 1
+              MX(LCX) = MRZ
+              NX(LCX) = NRZ * NPER
+C
+              if (MRZ.ne.0 .or. NRZ.ne.0) then
+C
+                LCL = LCL + 1
+              end if
+            end if
+C
+            RF(MRZ,NRZ,J) = XRC
+            ZF(MRZ,NRZ,J) = XZC
+            FLI(MRZ,NRZ,J) = XLC
+            VJB(MRZ,NRZ,J) = GMN
+            SMNF(MRZ,NRZ,J) = SMNC
+            TMNF(MRZ,NRZ,J) = TMNC
+            PBMNF(MRZ,NRZ,J) = PBMNC
+            PPMNF(MRZ,NRZ,J) = PPMNC
+            if (M0 .lt. MRZ) then
+              M0 = MRZ
+            end if
+            if (N0 .lt. ABS(NRZ)) then
+              N0 = ABS(NRZ)
+            end if
+          end do
+C--sh-000831        LJ=(J-1)*MPNT
+        end do
+        signz = zf(1,0,nrho) / abs(zf(1,0,nrho))
+C
+CBC     LMNL = MPNT - 1
+C
+        EPS = 1. / RF(0,0,NRHO)
+        EL = TPI / EPS * ENM1
+        do J = 1,NRHO
+          do M = 0,MM
+            do N = NMIN,NMAX
+              do L = 1,LMNV
+                if (MX(L).eq.M .and. NX(L).eq.N*NPER) then
+                  FRV(L,J-1) = RF(M,N,J)
+                  FZV(L,J-1) = signz * ZF(M,N,J)
+                  FVJAC(L,J-1) = signz * VJB(M,N,J)
+                  FSIGMV(L,J-1) = SMNF(M,N,J)
+                  FTAUV(L,J-1)  = TMNF(M,N,J)
+                  FPARPV(L,J-1) = PBMNF(M,N,J)
+                  FPERPV(L,J-1) = PPMNF(M,N,J)
+                end if
+                if (MX(L).gt.0 .and. J.eq.1) then
+                  FRV(L,0) = 0.
+                  FZV(L,0) = 0.
+                end if
+              end do
+            end do
+          end do
+        end do
+C
+        do J = 1,NRHO
+          do M = 0,MM
+            do N = NMIN,NMAX
+              do L = 1,LMNV
+                if (ML(L).eq.M .and. NL(L).eq.N*NPER) then
+                  FVLI(L,J-1) = FLI(M,N,J)
+                end if
+              end do
+            end do
+          end do
+        end do
+      else
+C
+        LCX = 0
+        do M = 0,MSOLOV
+          LCX = LCX + 1
+          MX(LCX) = M
+          NX(LCX) = 0
+        end do
+        LMNV = LCX
+
+       deallocate (RF,ZF,VJB,SMNF,TMNF,PBMNF,PPMNF)
+C
+C      FOURIER ANALYSIS OF R AND Z ON INTEGER GRID POINTS (SOLOV'EV).
+C
+        EPS = 1. / ASP
+        EP2 = 2. * EPS
+        EL = TPI / EPS * ENM1
+        do M = 0,MSOLOV
+          FRV(M+1,0) = 0.
+          FZV(M+1,0) = 0.
+        end do
+        FRV(1,0) = AR * ASP
+C
+        do J = 1,NSI
+          RHO = EP2 * J / NSI
+          if (insol .eq. 2) then
+            rho = ep2 * sqrt(REAL(j)/REAL(nsi))
+          end if
+          do M = 0,MSOLOV
+            FRV(M+1,J) = 0.
+            TWO = 2.0 * FRV(1,0) / NTHSOL
+            if (M .eq. 0) then
+              TWO = 0.5 * TWO
+            end if
+            do K = 1,NTHSOL
+              THETA = TPI * (K-1) / NTHSOL
+              FRV(M+1,J) =
+     &          FRV(M+1,J) + SQRT(1.0+RHO*COS(THETA))*COS(MX(M+1)*THETA)
+            end do
+            FRV(M+1,J) = TWO * FRV(M+1,J)
+            FZV(M+1,J) = MX(M+1) * ELONG * FRV(M+1,J)
+          end do
+        end do
+C
+C      FOURIER AMPLITUDES OF LAMBDA ON HALF-INTEGER GRID (SOLOV'EV).
+C
+        FLAMP = -ELONG*AR*AR*BTOR0/nthsol
+        if (insol .eq. 1) then
+          flamp = 2. * flamp
+        end if
+        do J = 1,NSI
+          RHO = EP2 * (J-0.5) / NSI
+          if (insol .eq. 2) then
+            rho = ep2 * sqrt((j-0.5)/REAL(nsi))
+          end if
+          FVJAC(1,J) = 0.
+          do M = 1,LMNL
+            FVJAC(M+1,J) = 0.
+            FVLI(M,J) = 0.
+            two = flamp / ml(m)
+            if (insol .eq. 1) then
+              TWO = two * (J-0.5) / REAL(nsi)
+            end if
+            do K = 1,NTHSOL
+              THETA = TPI * (K-1) / NTHSOL
+              RSOL = 1.0 / SQRT(1.0+RHO*COS(THETA))
+              FVJAC(M+1,J) = FVJAC(M+1,J) + RSOL*COS(ML(M)*THETA)
+              FVLI(M,J) = FVLI(M,J) + RSOL*RSOL*RSOL*COS(ML(M)*THETA)
+            end do
+            FVJAC(M+1,J) = ML(M) * FRV(1,0) * TWO * FVJAC(M+1,J) / BTOR0
+            FVLI(M,J) = TWO * FVLI(M,J)
+          end do
+        end do
+      end if
+C
+C--sh-000831       DO 29 I = 0,NI
+C--sh-000831       DO 29 L = 1,LMNV
+C
+C         WRITE (16,1005) I,L,MX(L),NX(L), FRV (L,I), FZV(L,I)
+C         WRITE ( 6,1005) I,L,MX(L),NX(L), FRV (L,I), FZV(L,I)
+C--sh-000831   29     CONTINUE
+C--sh-000831 1005 FORMAT (1X,'EQIN', 4I3,1P2E20.10)
+C
+C--sh-000831        IF ( N0 .LE. 1 )  N0 = 2
+C--sh-000831 1111   FORMAT(4I3,1P5E12.4)
+      if (INSOL .eq. 0) then
+        read (iunit_eq,52)
+     &       (AIOTAH(J), AMASS(J), PRES(J), PHIP1(J), VOL(J), J = 1,NRHO
+     &       )
+      end if
+C--sh-000831 60     FORMAT(  ' I, FTP, FPP',(I3,1P3E15.6))
+ 70   format (
+     &/,'      IOTA           M           VP          P ',/,
+     &(1p2e10.2,1pe20.8,1pe10.2))
+C
+      write (iunit_16,70) (AIOTAH(J),AMASS(J),VOL(J),PRES(J), J= 1,NRHO)
+      IF (lscreen_trp) write (6,70) (AIOTAH(J), AMASS(J), VOL(J),PRES(J)
+     &                              , J = 1,NRHO)
+         WALF = TPI*TPI*SUM(VOL)/NSIN                   ! STORE PLASMA VOLUME
+C
+C--sh-000831        GAM1 = GAM - 1
+C
+      if (INSOL .eq. 0) then
+        s(0) = 0. !
+                  !      SURFACE FUNCTIONS FOR SOLOV'EV EQUILIBRIA.
+        do J = 1,NSIN
+          s(j) = j / REAL(nsin)
+          FTP(J) = PHIP1(J+1)
+          FPP(J) = AIOTAH(J+1) * FTP(J)
+          AIOTA(J) = FPP(J) / FTP(J)
+          PTH(J) = PRES(J+1)
+          VPMOM(J) = VOL(J+1)
+          DVDSJ = VPMOM(J)
+          AM(J) = PTH(J) * DVDSJ
+          if (GAM .ne. 0) then
+            AM(J) = (PTH(J))**(1/GAM) * DVDSJ
+          end if
+C          WRITE(16,60) J, FTP(J), FPP( J)
+        end do
+      else
+        PHIPAM = -ELONG*AR*AR*BTOR0/NTHSOL
+        if (insol .eq. 2) then
+          phipam = 0.5 * phipam
+        end if
+        s(0) = 0.
+        do J = 1,NSI
+          VPMOM(J) = 0.
+          FTP(J) = 0.
+          s(j) = j / REAL(nsi)
+          rhohaf = (j-0.5) / REAL(nsi)
+          RHO = EP2 * rhohaf
+          if (insol .eq. 2) then
+            rho = ep2 * sqrt(rhohaf)
+          end if
+          do K = 1,NTHSOL
+            THETA = TPI * (K-1) / NTHSOL
+            RSOL = 1. / SQRT(1.0+RHO*COS(THETA))
+            VPMOM(J) = VPMOM(J) + RSOL
+            FTP(J) = FTP(J) + RSOL*RSOL*RSOL
+          end do
+          vpmom(j) = -phipam*frv(1,0)*vpmom(j)/btor0
+          if (insol .eq. 1) then
+            vpmom(j) = vpmom(j) * rhohaf
+          end if
+          ftp(j) = phipam * ftp(j)
+          if (insol .eq. 1) then
+            ftp(j) = ftp(j) * rhohaf
+          end if
+          FVJAC(1,J) = -VPMOM(J)
+        end do
+C
+        PSIB = -0.5*ELONG*AR*AR*BTOR0*AIOTAX
+        PRAX = 2. * (1.+ELONG*ELONG) * PSIB * PSIB /
+     &         (AR**2*FRV(1,0)*FRV(1,0)*ELONG*ELONG)
+        if (insol .eq. 1) then
+          do J = 1,NSI
+            RHO = (J-0.5) / NSI
+            FPP(J) = 2. * PSIB * RHO
+            AIOTA(J) = FPP(J) / FTP(J)
+            PTH(J) = PRAX * (1.0-RHO*RHO)
+C     WRITE (16,60) J, FTP(J), FPP(J), VPMOM(J)
+          end do
+        else
+          do J = 1,NSI
+            RHO = (J-0.5) / NSI
+            FPP(J) = PSIB
+            AIOTA(J) = FPP(J) / FTP(J)
+            PTH(J) = PRAX * (1.0-RHO)
+C     WRITE (16,60) J, FTP(J), FPP(J), VPMOM(J)
+          end do
+        end if
+      end if
+ 1022 format (
+     &/1x,' EPS',1pe10.3,'  EL',1pe10.3,' NPER',i5,' GAM',1pe10.3,
+     &'  ALPHA',1pe10.2,//1x,'LMNV',i3,' LMNL',i3,' LMNB',i3,//)
+C--sh-000831 90     FORMAT((6E12.4))
+      deallocate (AIOTAH,PRES,AMASS,PHIP1,VOL,VPMOM)
+C
+      write (iunit_16,1022) EPS, EL, NPER, GAM, ALPHA, LMNV, LMNL, LMNB
+      IF (lscreen_trp) write (6,1022) EPS, EL, NPER, GAM, ALPHA, LMNV,
+     &                                LMNL, LMNB
+C
+C     AUXILIARY TABLE OF MODES FOR LAMBDA CALCULATION
+!      do mtbl = -36,72  ;  do mtbl = -55,263;  do ntbl = -42,42
+      do mtbl = -MMAXDF,MMAXDF
+        do ntbl = -NMAXDF,NMAXDF
+          lfx(mtbl,ntbl) = 0
+        end do
+      end do
+      lss = 0
+      do lc = 1,lmnl
+        do lr = 1,lmnl
+          mxdif = ml(lc) - ml(lr)
+          nxdif = (nl(lc)-nl(lr)) / nper
+          if (lfx(mxdif,nxdif) .le. 0) then
+            lfx(mxdif,nxdif) = 1
+            lss = lss + 1
+            msx(lss) = mxdif
+            nsx(lss) = nxdif * nper
+            lsx(mxdif,nxdif,0) = lss
+          end if
+        end do
+      end do
+      do lc = 1,lmnl
+        do lr = 1,lmnl
+          mxdif = ml(lc) + ml(lr)
+          nxdif = (nl(lc)+nl(lr)) / nper
+          if (lfx(mxdif,nxdif) .le. 0) then
+            lfx(mxdif,nxdif) = 1
+            lss = lss + 1
+            msx(lss) = mxdif
+            nsx(lss) = nxdif * nper
+            lsx(mxdif,nxdif,0) = lss
+          end if
+        end do
+      end do
+ 1027 format (/,'Number of Modes in the Lambda Reconstruction Table:',i4
+     &)
+C
+      IF (lscreen_trp)  write (6,1027) lss
+      write (iunit_16,1027) lss
+      if (lss > lssl) then
+       IF (lscreen_trp)  write (6,1028)lssl,lss
+      stop
+      end if
+ 1028 format(' PARAMETER LSSL = ',i6,' IS TOO SMALL; MODIFY IT TO: ',i6)
+ 1029 format(' PARAMETER NI = ',i6,' MUST BE EQUAL TO: ',i6)
+ 1030 format(' PARAMETER MLMNB = ',i6,' MUST BE EQUAL TO: ',i6)
+ 1031 format(' PARAMETER MLMNV = ',i6,' IS TOO SMALL; MODIFY IT TO: ',i6
+     &)
+      if (NI /= NSI) then
+         IF (lscreen_trp)       write (6,1029)ni,nsi
+      stop
+      end if
+!      if (lmnb /= mlmnb) then
+!         IF (lscreen_trp)       write (6,1030)mlmnb,lmnb
+!      stop
+!      end if
+!      if (lmnv > mlmnv) then
+!         IF (lscreen_trp)       write (6,1031)mlmnv,lmnv
+!
+!      stop
+!      end if
+C
+C... Variables in Common Block /walfou/ ... 
+      allocate ( mwall(13),nwall(13))
+      allocate (frwall(13),fzwall(13))
+!      common /walfou/ frwall,fzwall,mwall,nwall
+C--THE CONDUCTING WALL MODES AND FOURIER AMPLITUDES FOR LHD MODEL.
+      rmxwal = 0.
+      rinwal = 0.
+      rmxpvi = 0.
+      rinpvi = 0.
+      if (ivac.eq.0 .or. nowall.le.0) return
+C
+      phsign = phip1(nsin) / abs(phip1(nsin))
+!      npwall = npwall * phsign !Changes sign of toroidal mode numbers for LHD 
+      do i = 1,13
+        frwall(i) = 0.
+        fzwall(i) = 0.
+      end do
+      mwall(1) = 0
+      nwall(1) = 0
+      mwall(2) = 0
+      nwall(2) = npwall
+      mwall(3) = 0
+      nwall(3) = 2 * npwall
+      mwall(4) = 1
+      nwall(4) = -npwall
+      mwall(5) = 1
+      nwall(5) = 0
+      mwall(6) = 1
+      nwall(6) = npwall
+      mwall(7) = 1
+      nwall(7) = 2 * npwall
+      mwall(8) = 1
+      nwall(8) = 3 * npwall
+      mwall(9) = 2
+      nwall(9) = 0
+      mwall(10) = 3
+      nwall(10) = npwall
+      mwall(11) = 3
+      nwall(11) = 2 * npwall
+      mwall(12) = 2
+      nwall(12) = 3 * npwall
+      mwall(13) = 2
+      nwall(13) = 4 * npwall
+C
+      do l = 1,lmnv
+        if (mx(l).eq.0 .and. nx(l).eq.0) then
+          frwall(1) = frv(l,nsi)
+        end if
+      end do
+      frwall(1) = gwall
+      fzwall(1) = 0.
+      frwall(5) = 0.5 * (1.+ewall) * awall
+      fzwall(5) = frwall(5)
+      frwall(6) = 0.5 * (1.-ewall) * awall
+      fzwall(6) = -frwall(6)
+      frwall(10) = 0.5 * dwall
+      fzwall(10) = frwall(10)
+      frwall(11) = frwall(10)
+      fzwall(11) = -frwall(10)
+!--ADD TOROIDALLY VARYING HORIZONTAL DISPLACEMENT OF THE WALL WITH drwal
+      frwall(2) = drwal
+!--ADD TOROIDALLY VARYING VERTICAL DISPLACEMENT OF THE WALL WITH dzwal
+      fzwall(2) = dzwal
+!--AND AXISYMMETRIC ELONGATION OF WALL WITH dzwal
+!      fzwall(5) = fzwall(5) + dzwal * awall
+ 1051 format ('  mwall  nwall      frwall      fzwall')
+!.... PRINT PRESCRIBED WALL FOURIER SPECTRUM
+       open (89,file='tpr16_dat_wall',status='new',form='formatted')
+          rewind (89)
+          if (npwall == 0) then
+          write(89, *) 13, npwall+1
+          else
+          write(89, *) 13, npwall
+          end if
+           do 93 i=1,13
+              write (89,1052) mwall(i), nwall(i), frwall(i), fzwall(i)
+  93       end do
+!      write (iunit_16,1051)
+!      do i = 1,13
+!        write (iunit_16,1052) mwall(i), nwall(i), frwall(i), fzwall(i)
+!      end do
+ 1052   format (2i7,1p2e12.4)
+!C
+C-WALL AT phi=0
+      rmxwal = frwall(1) + frwall(2) + frwall(3) + frwall(4) + frwall(5)
+     &         + frwall(6) + frwall(7) + frwall(8) + frwall(9) +
+     &         frwall(10) + frwall(11) + frwall(12) + frwall(13)
+      rinwal = rmxwal -
+     &         2.*(frwall(4)+frwall(5)+frwall(6)+frwall(10)+frwall(11))
+C-AVERAGE WALL
+C
+      if (npwall .ne. nzero) then
+        rmxwal = frwall(1) + frwall(5)
+        rinwal = frwall(1) - frwall(5)
+      end if
+C
+      end subroutine eqinvm
+C-----------------------------------------------------------------------
+C  15.12.89        LAST MODIFICATION 14.06.16     UHS: cospol DATA D
+C-----------------------------------------------------------------------
+C
+      subroutine veqrec
+C 
+      use tpr_param
+      use physeq
+      use radfct
+      use triggs
+      use paprpl
+      use vmcfou
+      use vmcrsp
+      use boofou
+      use boorsp
+      use colamn
+      use lambda
+      use vacfun
+C 
+C.. Implicits .. 
+      implicit none
+C
+C.. Local Scalars .. 
+      integer lmap
+C 
+C.. External Calls .. 
+      external LGIKVM, cospol, mtaskl, vforce
+!      include 'tprcom.inc'
+C 
+C ... Executable Statements ...
+C 
+C
+C-----------------------------------------------------------------------
+C
+C     COSPOL: COMPUTES ANGLES AND TRIGONOMETRIC FUNCTIONS.
+C
+C-----------------------------------------------------------------------
+      call cospol(nper,nj,njk,lmnv,lss,lmap,tpi,dth,dph,mx,nx,msx,nsx,
+     &            tor,pol,tsin,tcos,tsc)
+C-----------------------------------------------------------------------
+C
+C     LGIKVM: COMPUTES METRIC ELEMENTS IN EQUILIBRIUM SYSTEM,
+C             COMPUTES LAMBDA AND, USING A STRAIGHTFORWARD DIS-
+C                      CRETIZATION, EQUILIBRIUM QUANTITIES (S.A.).
+C     SURPLO: PLOTS INPUT EQUILIBRIUM GRID
+C
+C-----------------------------------------------------------------------
+C      do 10 i = 0,ni
+      call LGIKVM(ni,nj,njk,lmnv,nper,tpi,dph,mx,nx,tcos,tsin,frv,fzv,
+     &            fvjac,fsigmv,ftauv,fparpv,fperpv,r,z,ri,zi,phvi,vjac,
+     &            rv,zv,rvt,zvt,rvp,zvp,rvq,rvqt,sigmav,tauv,parpv,
+     &            perpv,gttv,gtpv,gppv,lmnb)
+C 10   continue
+C-----------------------------------------------------------------------
+C
+C     MTASKL: COMPUTES LAMBDA AND, USING A STRAIGHTFORWARD DIS-
+C                      CRETIZATION, EQUILIBRIUM QUANTITIES (S.A.).
+C             INTERPOLATES R/Z TO HALF INTEGER GRID.
+C
+C-----------------------------------------------------------------------
+      call mtaskl(ni,njk,lmnv,lmnl,lss,nper,nprocs,mmaxdf,nmaxdf,llampr
+     &          ,dtdp,s,ftp,fpp,civ,cjv,vvp,wmagv,mx,ml,nl,pol,tor,fr,fz
+     &          ,frv,fzv,fvl,fvli,tcos,tsin,tsss,r,z,zv,zvt,rvq,rvqt
+     &          ,vjac,vl,  gttv,gtpv,gppv,vbp,vbt,vbsq,tsc,lsx,lmnb,vlt
+     &          ,vlp,psivt,psivp,sigmav,parpv,parpav,pgppv,pgttv,pgtpv
+     &          ,al,gla,dna,dnb)
+C
+      deallocate (al, gla, dna, dnb)
+!!       deallocate (tsc, tsss, gttv, gtpv, gppv, rv, zv, rvt, zvt, rvp
+      deallocate (tsss, gttv, gtpv, gppv, rv, zv, rvt, zvt, rvp
+     &           ,zvp, rvq, rvqt)
+      deallocate ( fvli, fvjac, fsigmv, fparpv, fperpv, ftauv)
+      deallocate (vlt, vlp, psivt, psivp, pgppv, pgttv, pgtpv)
+      deallocate (WMAGV)
+!!!!!      deallocate (msx, nsx)
+C-----------------------------------------------------------------------
+C
+C     VFORCE: COMPUTES MHD EQUILIBRIUM FORCE BALANCE IN VMEC COORDINATES
+C
+C-----------------------------------------------------------------------
+C
+C--------0---------0---------0---------0---------0---------0---------0-C
+C
+      call vforce(ni,njk,lmnb,nmin,nmax,ivac,mmaxdf,nmaxdf,lmeshv,dsvac,
+     &            s,vvp,ftp,fpp,civ,cjv,civp,cjvp,pth,pvpi,equiv,pvp,mb,
+     &            nb,pol,tor,tcos,tsin,lfrz,rpvi,vpvi,zpvi,rtpvi,vtpvi,
+     &            ztpvi,rppvi,vppvi,zppvi,rspvi,vspvi,zspvi,rstpvi,
+     &            vstpvi,zstpvi,rsppvi,vsppvi,zsppvi,parpvi,parpav)
+      deallocate (CIVP, CJVP, EQUIV)
+      end subroutine veqrec
+C-----------------------------------------------------------------------
+C  22.06.88        LAST MODIFICATION 07.07.04     UHS: PLOTEQ DATA D
+C-----------------------------------------------------------------------
+C
+      subroutine PLOTEQ(LMAP)
+C
+      use tpr_param
+      use triggs
+      use vmcfou
+      use boofou
+C 
+C.. Implicits .. 
+      implicit none
+C
+C     WRITES EQUILIBRIUM COEFFICIENTS TO UNIT 17
+C     IF LMAP =1: ORIGINAL DATA ARE USED,
+C     IF LMAP =2: BC AFTER THE MAPPING ARE USED
+C 
+C.. Formal Arguments .. 
+C.. In/Out Status: Read, Not Written ..
+      integer LMAP
+C 
+C.. Local Scalars .. 
+      integer I,L
+!      include 'tprcom.inc'
+C 
+C ... Executable Statements ...
+C 
+C
+      if (LMAP .eq. 1) then
+C
+ 1000   format (
+     &  /' TERPSICHORE EQUILIBRIUM DATA'//,' LMAP = ',i2,' NI = ',i3,
+     &  ' LMN =',i3,//)
+C
+        write (iunit_17,1000) LMAP, NI, LMNV !
+                                       !
+C
+C
+        do I = 0,NI
+C
+          do L = 1,LMNV
+ 1001       format (1x,4i5,1p2e25.14)
+C
+            write (iunit_17,1001) I, L, MX(L), NX(L), FRV(L,I), FZV(L,I)
+C
+          end do
+C
+        end do
+      else
+C
+        write (iunit_17,1000) LMAP, NI, LMNB
+C
+        do I = 0,NI
+C
+          do L = 1,LMNB
+C
+            write (iunit_17,1001) I, L, MB(L), NB(L), FRI(L,I), FZI(L,I)
+C
+          end do
+C
+        end do
+      end if
+      end subroutine ploteq
+C-----------------------------------------------------------------------
+C  18.12.89        LAST MODIFICATION 13.07.17      UHS: mtaskb DATA   D
+C-----------------------------------------------------------------------
+C
+      subroutine mtaskb
+C
+      use tpr_param
+      use physeq
+      use radfct
+      use triggs
+      use paprpl
+      use vmcfou
+      use vmcrsp
+      use boofou
+      use boorsp
+      use lambda
+      use vacfun
+      use mappin
+      use boomet
+      use bderiv
+      use cwalls
+      use walfou
+      use comerc
+C 
+C.. Implicits .. 
+      implicit none
+C 
+C.. External Calls .. 
+      external BOPHYS, CONWAL, PLAVAC, VACMET, extint, metric, vmtobo
+!     &        ,gatvac
+C 
+!      include 'tprcom.inc'
+C     
+C ... Executable Statements ...
+C 
+C
+C     PERFORM MAPPING TO BOOZER COORDINATES.
+C
+C      do 10 i = 1,ni
+      call vmtobo(ni,njk,nj,lmnb,lmnl,nper,lmnb0,lvmtpr,tpi,dtdp,dph,
+     &            dth,fpp,ftp,cjv,civ,mb,nb,ml,nl,tsin,tcos,vbp,vbt,
+     &            vbsq,vjac,r,z,vl,phv,fvl,fr,fz,fphv,fphvt,fphvp,fbsq,
+     &            fbjac,fvalf,fvgam,fvb,fvq,valft,vgamt,valf,vgam,
+     &            vjtobj,thv,vq,sqgbsq,sigmav,parpv,perpv,tauv,fsigmb,
+     &            ftaub,fgparp,fgperp)
+C 10   continue
+      deallocate (vl, vbt, vbp, vbsq, sigmav, parpv, perpv, tauv)
+      deallocate (fvalf, fvgam, fvb, fvq, fphvt, fphvp)
+      deallocate (vq, sqgbsq, valf, vgam, valft, vgamt, vjtobj)
+C     
+C     COMPUTE R/Z/PHI ON THE HALF INTEGER GRID.
+C
+C      do 20 l = 1,lmnb
+      call extint(ni,njk,lmnb,mm,nmin,nmax,nper,lmetpr,
+     &  rplmin,mb,nb,lfrz,tsin,tcos,ri,zi,phvi,fr,fz,fphv,fri,fzi,fphvi)
+C 20   continue
+
+C
+C     CALCULATE METRIC ELEMENTS, JACOBIAN AND GEOMETRY (R/Z/PHI) ON
+C     THE HALF INTEGER GRID IN REAL BOOZER COORDINATE SPACE.
+C
+C      do 30 i = 1,ni
+      call metric(ni,njk,lmnb,s,fpp,ftp,cjv,civ,mb,nb,tsin,tcos,r,z,phv,
+     &            rt,zt,rp,zp,rs,zs,rsq,ri,zi,phvi,bsq,bjac,vjac,gttl,
+     &            gtpl,gppl,gssl,gstl,gspl,fr,fz,fbsq,fphv,phvp,phvt,
+     &            fgparp,gparp,fgperp,gperp,fsigmb,sigmab)
+C 30   continue
+      deallocate (fsigmb)
+C     
+      if (ivac .ne. 0) then
+C
+ 500    format (
+     &  20x,'AT THE PLASMA-VACUUM INTERFACE',/,3x,'l',2x,'mb',2x,'nb'
+     &  ,5x,'RMN',5x,'RMN-prime',5x,'ZMN',5x,'ZMN-prime',4x,'PHIMN',3x,
+     &  'PHIMN-prime')
+C
+C     ANALYSIS OF THE PLASMA-VACUUM INTERFACE; DETERMINATION OF
+C     DERIVATIVES OF COMPONENTS OF R, Z and PHI.
+C
+        write (iunit_16,500)
+!        if (nowall > -2) then
+!        call PLAVAC(lmnb,ni,njk,nowall,ivac,nper,dsvac,awall,wct,rmxpvi,
+!     &              rinpvi,rmxwal,rinwal,s,mb,nb,tsin,tcos,fri,fzi,
+!     &              fphvi,fr,fz,fphv,rpvi,vpvi,zpvi,rtpvi,vtpvi,ztpvi,
+!     &              rppvi,vppvi,zppvi,rspvi,vspvi,zspvi,rstpvi,vstpvi,
+!     &              zstpvi,rsppvi,vsppvi,zsppvi,rwall,zwall,rtwall,
+!     &              ztwall,rpwall,zpwall)
+!        else
+!        call GATVAC(lmnb,ni,nk,njk,nowall,ivac,nper,dtdp,dsvac,
+!     &                  awall,rmxpvi,rinpvi,rmxwal,rinwal,s,mb,nb,tsin,
+!     &                  tcos,fri,fzi,fphvi,fr,fz,fphv,rpvi,vpvi,zpvi,
+!     &                  rtpvi,vtpvi,ztpvi,rppvi,vppvi,zppvi,rspvi,vspvi,
+!     &                  zspvi,rstpvi,vstpvi,zstpvi,rsppvi,vsppvi,zsppvi,
+!     &                  rwall,zwall,rtwall,ztwall,rpwall,zpwall)
+!        end if
+        call PLAVAC(lmnb,ni,nk,njk,nowall,ivac,nper,dtdp,dsvac,
+     &                  awall,wct,rmxpvi,rinpvi,rmxwal,rinwal,s,mb,nb,
+     &                  tsin,tcos,fri,fzi,fphvi,fr,fz,fphv,rpvi,vpvi,
+     &                  zpvi,rtpvi,vtpvi,ztpvi,rppvi,vppvi,zppvi,rspvi,
+     &                  vspvi,zspvi,rstpvi,vstpvi,zstpvi,rsppvi,vsppvi,
+     &                  zsppvi,rwall,zwall,rtwall,ztwall,rpwall,zpwall)
+!!      deallocate (fr, fz)
+C     
+C     PRESCRIBED CONDUCTING WALL
+C
+        if (nowall .eq. 1) then
+C      do 35 l = 1,13
+          call CONWAL(njk,pol,tor,mwall,nwall,frwall,fzwall,rwall,zwall,
+     &                rtwall,ztwall,rpwall,zpwall)
+          deallocate (mwall, nwall, frwall, fzwall)
+       end if
+C
+ 550    format (
+     &  20x,' In the VACUUM Region',/,8x,'Surface #',4x,
+     &  'V-Prime   |Max-JACOBIAN|Minimum R value|')
+C
+C     METRIC ELEMENTS IN THE PSEUDO-VACUUM.
+C
+        write (iunit_16,550)
+C      do 40 i=1,ivac
+        call VACMET(ivac,ni,njk,nowall,lmeshv,dsvac,pvac,qvac,dtdp,
+     &              alpha,s,vp,ftp,fpp,tor,bjac,gttl,gtpl,gppl,gssu,
+     &              gstl,gssl,rpvi,vpvi,zpvi,rtpvi,vtpvi,ztpvi,rppvi,
+     &              vppvi,zppvi,rspvi,vspvi,zspvi,rstpvi,vstpvi,zstpvi,
+     &              rsppvi,vsppvi,zsppvi,rwall,zwall,rtwall,ztwall,
+     &              rpwall,zpwall,rvac)
+        deallocate (rpvi,vpvi,zpvi,rtpvi,vtpvi,ztpvi,rppvi,vppvi,zppvi
+     &             ,rspvi,vspvi,zspvi,rstpvi,vstpvi,zstpvi,rsppvi,vsppvi
+     &       ,zsppvi,rwall,zwall,rtwall,ztwall,rpwall,zpwall,rvac)
+      end if
+      deallocate (RI, ZI, PHVI, RSQ, PHVT, PHVP)
+C     
+      call BOPHYS(ni,njk,lmnb,lmnb0,mm,nmin,nmax,lcurrf,
+     &            lvmtpr,lpress,rplmin,djp,dtdp,s,ftp,fpp,ftpp,fppp,ci,
+     &            cj,cip,cjp,pp,wmag,vp,cipi,cjpi,pvpi,pth,ppi,equi,civ,
+     &            cjv,vvp,mb,nb,tsin,tcos,lfrz,gttl,gtpl,gppl,gssu,gstl,
+     &            gspl,bjac,bjacs,vjac,sigbs,bp,bt,bsq,fri,fbjac,fgparp,
+     &            fsigbs,fphv,fbsq,glm,bgradg,gparp,parpav,parpvi,
+     &            sigmab,taub,gperp,ftaub,fgperp,pphotj,fparjp,fpark,
+     &            parjp,parkur,curfac)
+      deallocate (tcos,tsin, vjac, bgradg, fsigbs, fparjp, fpark, fri,
+     &     fphv, fgparp, fgperp, ftaub)
+      deallocate (PPI, CIPI, CJPI, EQUI, CIV, CJV, VVP, WMAG
+     &           ,PARPAV, PARPVI)
+      deallocate (BP, BT, BSQ)
+c-- ALFVEN FREQUENCY SQUARED FOR NORMALISATION (INITIALLY WALF STORES VOLUME)
+c-- NOTE: omega_alfven/2pi = v_alfven / distance to have omega_alfven in units
+c-- of radians/sec (otherwise v_alfven / distance is in units of Hz)
+c-- Choose distance = sqrt(Volume/2pi R_0) or R_0.
+         IF (lscreen_trp)        write (6,1001) WALF
+ 1001   format  (/,20x,'PLASMA VOLUME  = ', 1p1e15.6,'  m^3')
+       WALF  = TPI * TPI * TPI * FR(lmnb0,NI)*FBSQ(lmnb0,NI) / WALF
+         IF (lscreen_trp)        write (6,1002) WALF
+ 1002   format  (/,20x,'AFVEN FREQUENCY SQUARED x MU_0 x MASS DENSITY  
+     &  = ',        1p1e15.6)
+!       WALF  = tpi * tpi * fbsq(lmnb0,NI)/ (FR(lmnb0,NI)*FR(lmnb0,NI))
+        deallocate (FBSQ)
+        end subroutine mtaskb
+C--------0---------0---------0---------0---------0---------0---------0-C
+C /17.04.88/ UHS        LAST MODIFIED /14.06.16/ UHS: STABIN  DATA D
+C-----------------------------------------------------------------------
+C
+      subroutine STABIN
+C
+      use tpr_param
+      use physeq
+      use triggs
+      use compam
+C 
+C.. Implicits .. 
+      implicit none
+C 
+C.. Local Scalars .. 
+      integer JK,LC,lr,LS,mxdif,nxdif,nxdifr
+C 
+C.. Intrinsic Functions .. 
+      intrinsic ATAN, SIN, cos, mod
+!      include 'common_compam.inc'
+!      include 'tprcom.inc'
+C 
+C ... Executable Statements ...
+C 
+C
+C-----------------------------------------------------------------------
+C
+C     READ TABLE OF STAB-COEFF AND PRESET MS AND NS
+C
+C-----------------------------------------------------------------------
+C
+C     PI = 3.1415926535898  D0
+      PI = 4. * ATAN(1.)
+      TPI = 2 * PI
+      PARITY = PARFAC * PI
+      cospar = cos(2.*parity)
+      cospr2 = 2. * cospar
+      read (iunit_in,998) MODELK
+ 998  format (/,71x,i6)
+C
+      read (iunit_in,998) nsta
+ 999  format (///)
+      read (iunit_in,999)
+ 1001 format (
+     &'1'//1x,
+     &'####### TERPSICHORE ########  STABIN  ####### TERPSICHORE ####',
+     &'##'
+     &,//4x,'NSTA',5x,'MMS',3x,'NSMIN',3x,'NSMAX',3x,'MODEL',//1x,5i8
+     &,//4x,'TABLE OF R AND Z COEFFICIENTS FOR STABILITY',/)
+      write (iunit_16,1001) NSTA, MMS, NSMIN, NSMAX, MODELK
+      IF (lscreen_trp) write (6,1001) NSTA, MMS, NSMIN, NSMAX, MODELK
+ 1002 format (3x,'M=  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 ...N',/)
+C
+C     READ MATRIX, CONTAINING THE WANTED MODE NUMBERS FOR R AND Z
+C     IF (LFRZ(M,N) = 1, LMNS   = LMNS  +1, M/N(LMNS) = M/N
+C
+      write (iunit_16,1002)
+      IF (lscreen_trp) write (6,1002)
+C
+      do N = NSMIN,NSMAX
+C
+ 1003   format (5x,56i2)
+C
+        read (iunit_in,1003) (LFRZ(M,N), M = 0,55)
+ 1004   format (6x,56i2,i3)
+        write (iunit_16,1004) (LFRZ(M,N), M = 0,55), N
+        IF (lscreen_trp) write (6,1004) (LFRZ(M,N), M = 0,55), N
+      end do
+ 1005 format (//,2i7,1p2e12.3,2i7)
+C
+      read (iunit_in,1005) NEV, NITMAX, AL0, EPSPAM, IGREEN, MPINIT
+ 1006 format (
+     &/,4x,'NEV NITMAX',9x,'AL0',6x,'EPSPAM IGREEN MPINIT'/,2i7,1p2e12.3
+     &,2i7)
+      IF (lscreen_trp) write (6,1006) NEV, NITMAX, AL0, EPSPAM, IGREEN,
+     & MPINIT
+      write (iunit_16,1006) NEV, NITMAX, AL0, EPSPAM, IGREEN, MPINIT
+!
+      if (MODELK ==3) then
+      IF (lscreen_trp) write (6,1007) MODELK
+      else if (MODELK == 2) then
+      IF (lscreen_trp) write (6,1008) MODELK
+      else if (MODELK ==1) then
+      IF (lscreen_trp) write (6,1009) MODELK
+      else if (MODELK == 0) then
+      IF (lscreen_trp) write (6,1010) MODELK
+      else
+      IF (lscreen_trp) write (6,1015) MODELK
+      write (iunit_16,1015) MODELK
+      stop
+      end if
+ 1007 format(/,4x,'FULLY INTERACTING FLUID KRUSKAL-OBERMAN MODEL
+     & WITH PHYSICAL KINETIC ENERGY: modelk = ',i2)
+ 1008 format(/,4x,'NON-INTERACTING ENERGETIC PARTICLE MODEL
+     & WITH PHYSICAL KINETIC ENERGY: modelk = ',i2)
+ 1009 format(/,4x,'FULLY INTERACTING FLUID KRUSKAL-OBERMAN MODEL
+     & WITH REDUCED KINETIC ENERGY: modelk = ',i2)
+ 1010 format(/,4x,'NON-INTERACTING ENERGETIC PARTICLE MODEL
+     & WITH REDUCED KINETIC ENERGY: modelk = ',i2)
+ 1015 format(/////,4x,'MODELK CHOSEN INCORRECTLY IN INPUT FILE:
+     & SHOULD BE 0, 1, 2 or 3 INSTEAD OF : modelk = ',i2)
+C
+      if (mod(nper,nsta) .ne. 0) then
+ 991    format (
+     &  'INSTABILITY STRUCTURE PERIODICITY VIOLATED: CHANGE nsta')
+        IF (lscreen_trp) write (6,991)
+        stop
+      end if
+      do N = NSMIN,NSMAX
+        do M = 0,MMS
+C
+C.. COMPUTE NUMBER OF STABILITY MODES FROM INPUT TABLE
+C        WRITE(16,*)M,N,LMNS,LFRZ(M,N)
+          if (LFRZ(M,N) .ne. 0) then
+            LMNS = LMNS + 1
+          end if
+        end do
+      end do
+       allocate (MS(LMNS),NS(LMNS))
+      LMNS = 0
+C
+      do N = NSMIN,NSMAX
+        do M = 0,MMS
+C
+C        WRITE(16,*)M,N,LMNS,LFRZ(M,N)
+          if (LFRZ(M,N) .ne. 0) then
+            LMNS = LMNS + 1
+C        WRITE(6,*)M,N,LMNS,LFRZ(M,N)
+C        WRITE(16,*)M,N,LMNS,LFRZ(M,N)
+            MS(LMNS) = M + MPINIT
+            NS(LMNS) = N * nper / nsta
+          end if
+        end do
+      end do
+C
+      allocate (QL(LMNS))
+      do LC = 1,LMNS
+        QL(LC) = 0.
+        if (MS(LC) .eq. 1) then
+          QL(LC) = QN
+        end if
+      end do
+C
+!      do m = -55,263
+!        do n = -42,42
+      do m = -mmaxdf,mmaxdf
+         do n = -nmaxdf,nmaxdf
+          lsx(m,n,0) = 0
+          lsx(m,n,1) = 0
+          lfx(m,n) = 0
+        end do
+      end do
+      lss = 0
+      do lc = 1,lmns
+        do lr = 1,lmns
+          mxdif = ms(lc) - ms(lr)
+          nxdif = ns(lc) - ns(lr)
+          if (mod(nxdif,nper) .eq. 0) then
+            nxdifr = nxdif / nper
+            if (lfx(mxdif,nxdifr) .le. 0) then
+              lfx(mxdif,nxdifr) = 1
+              lss = lss + 1
+              msx(lss) = mxdif
+              nsx(lss) = nxdif
+              lsx(mxdif,nxdifr,0) = lss
+!              if (mxdif.lt.-55 .or. mxdif.gt.263 .or. nxdifr.lt.-42 .or.
+!     &            nxdifr.gt.42) goto 1000
+               if (mxdif.lt.-mmaxdf .or. mxdif.gt.mmaxdf .or. 
+     &            nxdifr.lt.-nmaxdf .or. nxdifr.gt.nmaxdf) goto 1000
+            end if
+          end if
+        end do
+      end do
+      do lc = 1,lmns
+        do lr = 1,lmns
+          mxdif = ms(lc) + ms(lr)
+          nxdif = ns(lc) + ns(lr)
+          if (mod(nxdif,nper) .eq. 0) then
+            nxdifr = nxdif / nper
+            if (lfx(mxdif,nxdifr) .le. 0) then
+              lfx(mxdif,nxdifr) = 1
+              lss = lss + 1
+              msx(lss) = mxdif
+              nsx(lss) = nxdif
+              lsx(mxdif,nxdifr,0) = lss
+!              if (mxdif.lt.-55 .or. mxdif.gt.263 .or. nxdifr.lt.-42 .or.
+!     &            nxdifr.gt.42) goto 1000
+               if (mxdif.lt.-mmaxdf .or. mxdif.gt.mmaxdf .or. 
+     &            nxdifr.lt.-nmaxdf .or. nxdifr.gt.nmaxdf) goto 1000
+            end if
+          end if
+        end do
+      end do
+       allocate (TSS(lssd,njk))
+C
+      do LS = 1,LsS
+C
+        do JK = 1,NJK
+          TSS(ls,jk) = SIN(MSx(LS)*POL(jk)-NSx(LS)*TOR(jk))
+          TSC(ls,jk) = COS(MSx(LS)*POL(jk)-NSx(LS)*TOR(jk))
+        end do
+C
+      end do
+      deallocate( pol, tor, MSX, NSX, LFX)
+ 1012 format (/,'Number of Modes in the Stability Table: LMNS=',i6,
+     &     '   LSS=',i6)
+C
+      IF (lscreen_trp) write (6,1012) lmns, lss
+      write (iunit_16,1012) lmns, lss
+      if (lss > lssd) then
+         IF (lscreen_trp)       write (6,1028)lssd,lss
+      stop
+      end if
+ 1028 format(' PARAMETER LSSD = ',i6,' IS TOO SMALL; MODIFY IT TO: ',i6)
+ 1029 format(' PARAMETER MLMNS = ',i6,' MUST BE EQUAL TO: ',i6)
+!      if (lmns /= mlmns) then
+!         IF (lscreen_trp)       write (6,1029)mlmns,lmns
+!      stop
+!      end if
+      return
+ 1013 format ('mxdif=',i6,'  or nxdifr=',i6,'  out of range')
+ 1000 IF (lscreen_trp) write (6,1013) mxdif, nxdifr
+      stop
+C--sh-000831      RETURN
+C
+      end subroutine stabin
+CDIRD NOLIST
+C----------------------------------------------------------------------C
+C  22.07.88          LAST MODIFICATION 14.06.16   SPH:  MTASKA DATA A
+C----------------------------------------------------------------------C
+C
+      subroutine MTASKA
+C
+      use tpr_param
+      use physeq
+      use radfct
+      use triggs
+      use paprpl
+      use boomet
+      use boorsp
+      use bderiv
+      use stamat
+      use auxsta
+      use cotska
+      use staxtr
+C 
+C.. Implicits .. 
+      implicit none
+C
+C----------------------------------------------------------------------C
+C     MULTITASK THE COMPUTATION OF THE FOURIER INTEGRALS
+C-----------------------------------------------------------------------
+C 
+C.. Local Scalars .. 
+      integer i,lc,lr
+C 
+C.. External Calls .. 
+      external FOURIN, LHSMAT, RHSMAT
+!      include 'tprcom.inc'
+C 
+C ... Executable Statements ...
+C 
+C
+Cpara      DO 500 NPR = 1,NPROCS
+C      do 500 i = 1,ni+ivac
+C
+      call FOURIN(ni,ivac,njk,lmns,lss,nper,mmaxdf,nmaxdf,llhspr,lssd,
+     &            lssl,dtdp,cospar,cospr2,s,ftp,fpp,ftpp,fppp,ci,cj,cip,
+     &            cjp,pp,ql,ms,ns,lsx,bjac,bjacs,gssu,sigbs,gparp,gperp,
+     &            sigmab,taub,pphotj,parjp,parkur,gssl,gstl,gspl,gttl,
+     &            gtpl,gppl,tss,tsc,C0,C1,C2,C3,C4,C5,C6,C7,c8,c9,c10,
+     &            c11,cna,cnb,modelk)
+C
+      call LHSMAT(ni,ivac,lmns,llhspr,s,ftp,fpp,ftpp,fppp,ci,cj,ql,
+     &            ms,ns,c0,c1,c2,c3,c4,c5,c6,c9,a,b,c,d,e,f,g,h,bl,bu,
+     &            igreen)
+C
+      call RHSMAT(ni,ivac,lmns,lrhspr,s,ql,c8,c10,c11,ba,bb,bc,bd,be,
+     &            bf,bg,bh,bbl,bbu,igreen)
+C
+C--sh-000831  500 CONTINUE
+C
+      do i = 1,ni+ivac-1
+        do lc = 1,lmns
+          do lr = lc,lmns
+            bb(lc,lr,i) = bbl(lc,lr,i) + bbu(lc,lr,i+1)
+            bb(lr,lc,i) = bb(lc,lr,i)
+            b(lc,lr,i) = bl(lc,lr,i) + bu(lc,lr,i+1)
+            b(lr,lc,i) = b(lc,lr,i)
+          end do
+        end do
+      end do
+      deallocate (C0, C1, C2, C3, C4, C5, C6, C9, C11, CNA,CNB, BBU,BBL)
+      deallocate (gtpl, gppl, gspl, gssu, tss, tsc, PPHOTJ, LSX)
+      end subroutine mtaska
+C----------------------------------------------------------------------C
+C  18.08.88          LAST MODIFICATION 21.02.12     UHS:  ENERGY DATA D
+C----------------------------------------------------------------------C
+C
+      subroutine ENERGY(NI,IVAC,LMNS,S,XI,ETA,BU,BL,AI,CC,DI,EI,FI,GI,
+     &                  HI,WLK,BA,BB,BC,BD,BE,BF,BG,BH,WPSI,OMEGA2,WP,WK
+     &                 ,WALF,LRHSPR,FTP,FPP,GLM,MD,ND,ND1,MDY)
+C 
+C----------------------------------------------------------------------C
+C     RECONSTRUCTION OF COMPONENTS OF THE POTENTIAL AND KINETIC ENERGY.
+C----------------------------------------------------------------------C
+C
+C.. Implicits .. 
+      USE tpr_param, ONLY: iunit_16, lscreen_trp
+      implicit none
+C
+C 
+C.. Formal Arguments
+      integer :: ni, ivac, lmns, lrhspr, MD, ND, ND1, MDY 
+      real :: OMEGA2,WK,WP, WALF
+      real, dimension(0:ND) :: s
+      real, dimension(ND) :: wpsi
+      real, dimension(lmns,0:ND) :: xi
+      real, dimension(lmns,ND) :: eta
+      real, dimension(ni,4) :: glm
+      real, dimension(ni+1) :: ftp,fpp
+      real, dimension(MD,MD,ND)     :: BL, BU, AI, CC, BA, BC, WLK
+      real, dimension(MD,MD,0:ND)   :: BB
+      real, dimension(MD,MDY,ND)    :: EI, HI, BE, BH
+      real, dimension(MDY,MD,ND)    :: FI, GI, BF, BG
+      real, dimension(MDY,MDY,ND)   :: DI, BD
+C.. Local Scalars .. 
+      integer :: I,LC,LR
+      real :: dsvar,gmer,gmerc,gmerni,gmecni,qedge,qsurf,growth,sgn
+C 
+C.. Intrinsic Functions .. 
+      intrinsic abs, sqrt
+!      include 'common_copmat.inc'
+!      include 'tprcom.inc'
+C 
+C ... Executable Statements ...
+C 
+C
+C     READ  ALL C'S AND MATRIX BLOCKS FROM UNIT 27
+C
+Cpara      READ  (27) A,B,C,D,E,F,G,H,BA,BB,BC,BD,BE,BF,BG,BH,BL,BU
+Cpara     $          ,C0,C1,C2,C3,C4,C5,C6,C7,C8,C9
+C
+Cpara      REWIND (27)
+C
+      WP = 0.
+      WK = 0.
+C
+CEXETA
+C
+C     DO 90 LC = 1,LMNS
+C 90     ETA(LC,1) = 2.*SQRT(3.) * ETA(LC,2) - SQRT(5.) * ETA(LC,3)
+C
+      do I = 1,NI+ivac
+        dsvar = ni * (s(i)-s(i-1))
+C
+        do LC = 1,LMNS
+          do LR = LC,LMNS
+C
+            WLK(LC,LR,I) =
+     &        BU(LC,LR,I)*XI(LC,I-1)*XI(LR,I-1) +
+     &        Ei(LC,LR,I)*XI(LC,I-1)*ETA(LR,I) +
+     &        Cc(LC,LR,I)*XI(LC,I-1)*XI(LR,I) +
+     &        Fi(LC,LR,I)*ETA(LC,I)*XI(LR,I-1) +
+     &        Di(LC,LR,I)*ETA(LC,I)*ETA(LR,I) +
+     &        Gi(LC,LR,I)*ETA(LC,I)*XI(LR,I) +
+     &        Ai(LC,LR,I)*XI(LC,I)*XI(LR,I-1) +
+     &        Hi(LC,LR,I)*XI(LC,I)*ETA(LR,I) +
+     &        BL(LC,LR,I)*XI(LC,I)*XI(LR,I)
+C 100     WLK(LC,LR,I) = - WLK(LC,LR,I)
+          end do
+        end do
+C
+C     FLIP THE POTENTIAL ENERGY COMPONENTS ACROSS THE DIAGONAL.
+C     ADD THE MODE NUMBER CONTRIBUTIONS TO THE KINETIC ENERGY.
+C
+        do LC = 1,LMNS
+          do LR = LC+1,LMNS
+            WK = WK +
+     &           2.0*
+     &           (BE(LC,LR,I)*XI(LC,I-1)*ETA(LR,I)+
+     &            BC(LC,LR,I)*XI(LC,I-1)*XI(LR,I)+
+     &            BF(LC,LR,I)*ETA(LC,I)*XI(LR,I-1)+
+     &            BD(LC,LR,I)*ETA(LC,I)*ETA(LR,I)+
+     &            BG(LC,LR,I)*ETA(LC,I)*XI(LR,I)+
+     &            BA(LC,LR,I)*XI(LC,I)*XI(LR,I-1)+
+     &            BH(LC,LR,I)*XI(LC,I)*ETA(LR,I)+
+     &            BB(LC,LR,I)*XI(LC,I)*XI(LR,I))
+C
+            WLK(LR,LC,I) = WLK(LC,LR,I)
+C
+          end do
+        end do
+C
+C     CORRECT FOR THE DIAGONAL TERMS IN THE KINETIC ENERGY MATRIX
+C
+        do LC = 1,LMNS
+          WK = WK + BE(LC,LC,I)*XI(LC,I-1)*ETA(LC,I) +
+     &         BC(LC,LC,I)*XI(LC,I-1)*XI(LC,I) +
+     &         BF(LC,LC,I)*ETA(LC,I)*XI(LC,I-1) +
+     &         BD(LC,LC,I)*ETA(LC,I)*ETA(LC,I) +
+     &         BG(LC,LC,I)*ETA(LC,I)*XI(LC,I) +
+     &         BA(LC,LC,I)*XI(LC,I)*XI(LC,I-1) +
+     &         BH(LC,LC,I)*XI(LC,I)*ETA(LC,I) +
+     &         BB(LC,LC,I)*XI(LC,I)*XI(LC,I)
+        end do
+C
+C     POTENTIAL ENERGY CONTRIBUTION ON EACH HALF-INTEGER FLUX SURFACE.
+C
+        WPSI(I) = 0.
+        do LC = 1,LMNS
+          do LR = LC+1,LMNS
+            WPSI(I) = WPSI(I) + WLK(LC,LR,I)
+          end do
+        end do
+        WPSI(I) = 2.0 * WPSI(I) / dsvar
+        do LC = 1,LMNS
+          WPSI(I) = WPSI(I) + WLK(LC,LC,I)/dsvar
+        end do
+C
+C     TOTAL POTENTIAL AND KINETIC ENERGY.
+C
+        WP = WP + WPSI(I)*dsvar
+      end do
+C
+      OMEGA2 = WP / WK
+      sgn  =  omega2 / abs(omega2)
+      growth = -sgn*sqrt(abs(omega2)/WALF)
+ 879  format (//1x,' WP = ',1p1e12.5,2x,' WK = ',1p1e12.5,2x,
+     &'EIGENVALUE FROM WP / WK = ',1p1e16.8,/
+     &10x,/' GROWTH RATE =',1p1e16.8,//)
+C
+C     PRINT OUTPUT.
+C
+      IF (lscreen_trp) write (6,879) WP, WK,OMEGA2, growth
+      write (iunit_16,879) WP, WK,OMEGA2, growth
+      if (LRHSPR .eq. 9) then
+        do I = 1,NI+ivac
+C--sh-000823 1000 FORMAT(/'  lHSMAT1: AI,CC,DI,EI,FI,GI,HI,BL,BU'/)
+C--sh+000823>>>>>>>
+ 1000     format (/'  LHSMAT1: AI,CC,DI,EI,FI,GI,HI,BL,BU'/)
+          write (iunit_16,1000)
+ 1002     format (/)
+C--sh+000823<<<<<<<
+C      I = 0
+C      WRITE(16,1001)   BB(1,1,0),BB(1,2,0),BB(2,1,0),BB(2,2,0),I
+          write (iunit_16,1002)
+ 1001     format (1x,1p4e14.6,i4)
+C
+          write (iunit_16,1001)Ai(1,1,I),Ai(1,2,I),Ai(2,1,I),Ai(2,2,I),I
+          write (iunit_16,1001)Cc(1,1,I),Cc(1,2,I),Cc(2,1,I),Cc(2,2,I),I
+          write (iunit_16,1001)Di(1,1,I),Di(1,2,I),Di(2,1,I),Di(2,2,I),I
+          write (iunit_16,1001)Ei(1,1,I),Ei(1,2,I),Ei(2,1,I),Ei(2,2,I),I
+          write (iunit_16,1001)Fi(1,1,I),Fi(1,2,I),Fi(2,1,I),Fi(2,2,I),I
+          write (iunit_16,1001)Gi(1,1,I),Gi(1,2,I),Gi(2,1,I),Gi(2,2,I),I
+          write (iunit_16,1001)Hi(1,1,I),Hi(1,2,I),Hi(2,1,I),Hi(2,2,I),I
+          write (iunit_16,1001)BL(1,1,I),BL(1,2,I),BL(2,1,I),BL(2,2,I),I
+          write (iunit_16,1001)BU(1,1,I),BU(1,2,I),BU(2,1,I),BU(2,2,I),I
+ 1003     format (/'  RHSMAT1: BB,BA,BC,BD,BE,BF,BG,BH'/)
+C
+C
+          write (iunit_16,1003)
+C
+          write (iunit_16,1001)BB(1,1,I),BB(1,2,I),BB(2,1,I),BB(2,2,I),I
+          write (iunit_16,1001)BA(1,1,I),BA(1,2,I),BA(2,1,I),BA(2,2,I),I
+          write (iunit_16,1001)BC(1,1,I),BC(1,2,I),BC(2,1,I),BC(2,2,I),I
+          write (iunit_16,1001)BD(1,1,I),BD(1,2,I),BD(2,1,I),BD(2,2,I),I
+          write (iunit_16,1001)BE(1,1,I),BE(1,2,I),BE(2,1,I),BE(2,2,I),I
+          write (iunit_16,1001)BF(1,1,I),BF(1,2,I),BF(2,1,I),BF(2,2,I),I
+          write (iunit_16,1001)BG(1,1,I),BG(1,2,I),BG(2,1,I),BG(2,2,I),I
+          write (iunit_16,1001)BH(1,1,I),BH(1,2,I),BH(2,1,I),BH(2,2,I),I
+          write (iunit_16,1002)
+        end do
+      end if
+ 889  format (2x,'I',8x,'Q(SI)',8x,'DELTAW(SI)',3x,'MERCIER CRITERION'/)
+ 891  format (36x,'KO-standard',1x,'KO-lambda',2x,'NON-INTER_st',1x,
+     &        'NON-INTER_lamba'/)
+C     WRITE (6,880)
+C     WRITE(16,880)
+C 880 FORMAT(2X,"I",3X,"L",3X,"ML",2X,"NL",3X,"K",3X,"MK",2X,"NK",3X,
+C    >"DELTAW(L,K,I)"/)
+C     DO 800  I = 1,NI
+C     DO 800 LC = 1,LMNS
+C     DO 800 LR = LC,LMNS
+C      WRITE (6,888) I,LC,MS(LC),NS(LC),LR,MS(LR),NS(LR),WLK(LC,LR,I)
+C 800 WRITE(16,888) I,LC,MS(LC),NS(LC),LR,MS(LR),NS(LR),WLK(LC,LR,I)
+C 888 FORMAT (I3,I4,I5,I4,I4,I5,I4,1PE16.8)
+C
+      IF (lscreen_trp) write (6,889)
+      write (iunit_16,889)
+      IF (lscreen_trp) write (6,891)
+      write (iunit_16,891)
+      qedge = 1.5*ftp(ni)/fpp(ni) - 0.5*ftp(ni-1)/fpp(ni-1)
+      do I = 1,NI+ivac
+        qsurf = qedge
+        gmerc = 0.
+        gmer = 0.
+        gmecni = 0.
+        gmerni = 0.
+        if (i .le. ni) then
+          qsurf = ftp(i) / fpp(i)
+          gmerc = glm(i,1)
+          gmer = -glm(i,2)
+          gmecni = glm(i,3)
+          gmerni = -glm(i,4)
+        end if
+ 890    format (i4,1p2e16.8,1p4e12.4)
+        IF (lscreen_trp) write (6,890) I, qsurf, WPSI(I), gmerc, gmer,
+     &                                 gmecni, gmerni
+        write (iunit_16,890) I, qsurf, WPSI(I), gmerc,gmer,gmecni,gmerni
+      end do
+      end subroutine energy
+C----------------------------------------------------------------------C
+C  08.08.88       LAST MODIFICATION 14.06.16        UHS:  PARVEC DATA A
+C----------------------------------------------------------------------C
+C
+      subroutine PARVEC(ni,nvi,lmns,nsta,mms,nsmin,nsmax,mmaxdf,nmaxdf,
+     &        mpinit,lfrz,ms,ns,lefcpl,nper,nj,nk,njk,lmnb,mb,nb,omega2,
+     &        xplo,pth,aiota,wpsi,am,pvp,pvpi,ftp,ql,xi,eta,rmu,c7,c8,
+     &        c10,parity,s,fpp,cj,ci,pp,r,z,phv,rs,zs,rt,zt,rp,zp,bjac,
+     &        sigbs,bjacs,gparp,gperp,sigmab,taub,parkur,parjp,curfac,
+     &        gssl,gstl,gttl,fbjac,ftpp,fppp,cip,cjp,WP,WK,modelk)
+C 
+C.. Implicits .. 
+      USE tpr_param, ONLY: iunit_16, iunit_22, iunit_23, lscreen_trp
+      implicit none
+C
+C----------------------------------------------------------------------C
+C     RECONSTRUCTION OF THE FOURIER AMPLITUDES OF THE PERTURBATION
+C     ALONG THE EQUILIBRIUM MAGNETIC FIELD LINES IN BOOZER COORDINATES.
+C----------------------------------------------------------------------C
+C
+C.. Formal Arguments
+      integer :: ni,nvi,lmnb,lmns,nsta,mms,nsmin,nsmax,lefcpl,nper,nj,nk
+     &           ,njk, mmaxdf, nmaxdf, mpinit, modelk
+      integer, dimension(lmnb) :: mb,nb
+      integer, dimension(lmns) :: ms,ns
+!      integer, dimension(0:36,-36:36) :: lfrz
+!      integer, dimension(0:55,-42:42) :: lfrz
+      integer, dimension(0:55,-nmaxdf:nmaxdf) :: lfrz
+!     integer, dimension(0:mmaxdf/2,-nmaxdf:nmaxdf) :: lfrz
+      real :: omega2,xplo,parity,WP,WK,curfac
+      real, dimension(0:nvi) :: s
+      real, dimension(nvi) :: wpsi
+      real, dimension(ni) :: pth,aiota,am,pvp,pvpi,cj,ci,pp,cip,cjp
+      real, dimension(ni+1) :: ftp,fpp,ftpp,fppp
+      real, dimension(lmns) :: ql
+      real, dimension(lmns,0:nvi) :: xi
+      real, dimension(lmns,nvi) :: eta,rmu
+      real, dimension(njk,0:nvi) :: gssl,gstl,gttl,bjac
+      real, dimension(njk,0:ni) :: r,z,sigbs,bjacs
+      real, dimension(njk,ni) :: phv  ,rs   ,zs    ,rt  ,zt    ,rp,zp
+     &                          ,gparp,gperp,sigmab,taub,parkur,parjp
+      real, dimension(lmnb,0:ni) :: fbjac
+      real, dimension(lmns,lmns,ni) :: c7,c8,c10
+C 
+C.. Local Scalars .. 
+      integer I,LC,LR,mstab,m,n
+      real CMN,ETAMAX,SI,T2DS,XIMAX
+C 
+C.. Intrinsic Functions .. 
+      intrinsic ABS, MAX, MERGE
+!      include 'tprcom.inc'
+C 
+C ... Executable Statements ...
+C 
+C
+      if (MODELK.ne.1) then
+      do I = 1,NI
+C
+        T2DS = 2. / (s(i)-s(i-1))
+        SI = 0.5 * (s(i)+s(i-1))
+C
+        do LC = 1,LMNS
+          CMN = MS(LC)*FPP(I) - NS(LC)*FTP(I)
+!          if (ABS(CMN) .le. 1.e-06) then
+!            CMN = 1.e-06
+!          end if
+           CMN=MERGE(CMN,1.0e-12,ABS(CMN)>=1.0e-12)
+          RMU(LC,I) = 0.
+          do LR = 1,LMNS
+            RMU(LC,I) =
+     &        RMU(LC,I) -
+     &        0.5/SI**QL(LR)*
+     &     ((C7(LC,LR,I)/PP(I)-(T2DS+QL(LR)/SI)*C8(LC,LR,I))*XI(LR,I-1)+
+     &      (C7(LC,LR,I)/PP(I)+(T2DS-QL(LR)/SI)*C8(LC,LR,I))*XI(LR,I))
+     &     +    MS(LC)*C10(LC,LR,I)*ETA(LR,I)/FTP(I)
+          end do
+          RMU(LC,I) = RMU(LC,I) / CMN
+        end do
+      end do
+      end if
+C
+ 1002 format (2i3,1p1e13.5)
+C
+      write (iunit_22,1002) ni, lmns, omega2
+ 1004 format (1p5e15.8)
+      write (iunit_22,1004) (pth(i), i = 1,ni)
+      write (iunit_22,1004) (aiota(i), i = 1,ni)
+      write (iunit_22,1004) (wpsi(i), i = 1,ni)
+ 1003 format (14i5)
+      write (iunit_22,1003) (ms(lc), lc = 1,lmns), (ns(lc), lc = 1,lmns)
+C
+C     Reinitialise Stability Table of Modes.
+!      do m = 0,36
+      do m = 0,55
+        do n = nsmin,nsmax
+          lfrz(m,n) = 0
+        end do
+      end do
+C
+      do LC = 1,LMNS
+        XIMAX = -10000.
+        ETAMAX = -10000.
+        do I = 1,NI
+          XIMAX = MAX(XIMAX,ABS(XI(LC,I)))
+          ETAMAX = MAX(ETAMAX,ABS(ETA(LC,I)))
+C      SI = (I - .5) * DS
+          SI = 0.5 * (s(i)+s(i-1))
+          AM(I) = 0.5 * (XI(LC,I)+XI(LC,I-1)) / SI**QL(LC)
+C        AM(I) =  XI(LC,I)
+          pvp(I) = ETA(LC,I)
+          pvpi(I) = RMU(LC,I)
+        end do
+C
+        if (LEFCPL.eq.1 .and. (XIMAX.gt.XPLO.or.ETAMAX.gt.XPLO)) then
+          do m = 0,mms
+            do n = nsmin,nsmax
+              if (ms(lc).eq.m+mpinit .and. ns(lc).eq.n*nper/nsta) then
+                lfrz(m,n) = 1
+              end if
+            end do
+          end do
+ 1234     format (
+     &    /,' PARVEC: LC, MS(LC), NS(LC), XIMAX,    ETAMAX',
+     &    /,1i11,2i8,1p2e10.3)
+C
+          write (iunit_16,1234) LC, MS(LC), NS(LC), XIMAX, ETAMAX
+          IF (lscreen_trp) write(6,1234)LC, MS(LC), NS(LC), XIMAX,ETAMAX
+ 1236     format (1p7e10.3)
+Cplot      CALL RADPLO (NI,AM,' XI$',1,  0 )
+Cplot      CALL RADPLO (NI,CI,'ETA$',1,  0 )
+Cplot      CALL RADPLO (NI,VP,' MU$',1,  0 )
+C     CALL RADPLO (NI-1,AM(2),' XI$',2)
+C     CALL RADPLO (NI-1,CI(2),'ETA$',2)
+C     CALL RADPLO (NI-1,VP(2),' MU$',2)
+          write (iunit_16,1236) (xi(lc,i), i = 0,nvi)
+          write (iunit_16,1236) (eta(lc,i), i = 1,nvi)
+        end if
+        write (iunit_22,1004) (am(i), i = 1,ni)
+        write (iunit_22,1004) (pvp(i), i = 1,ni)
+        write (iunit_22,1004) (pvpi(i), i = 1,ni)
+      end do
+C
+      mstab = 0
+      do m = 0,mms
+        do n = nsmin,nsmax
+          mstab = mstab + lfrz(m,n)
+        end do
+      end do
+ 1036 format (
+     &/
+     &'Modes in the Stability Table in which Xi,Eta Fourier Ampl',
+     &'itude exceeds:'
+     &,/25x,1p1e13.5,3x,i4,/)
+      IF (lscreen_trp) write (6,1036) xplo, mstab
+      do n = nsmin,nsmax
+! 1037   format (5x,37i2,i3)
+ 1037   format (5x,56i2,i3)
+!       write (6,1037) (lfrz(m,n), m = 0,36), n
+        IF (lscreen_trp) write (6,1037) (lfrz(m,n), m = 0,55), n
+      end do
+C
+      write (iunit_23) ni, nj, nk, nsta, nper, lmns
+      write (iunit_23) s, pth, fpp, ftp, cj, ci, pp, parity
+      write (iunit_23) ms, ns, ql, xi, eta, rmu
+      write (iunit_23) r, z, phv, rs, zs, rt, zt, rp, zp
+C
+      write (iunit_23) bjac, sigbs, gssl, gstl, gttl
+!
+      write (iunit_23) lmnb,mb,nb,fbjac,bjacs,ftpp,fppp,cip,cjp,WP,WK
+!
+      write (iunit_23) gparp ,gperp ,sigmab,taub ,parkur ,parjp ,curfac,
+     &                 modelk
+      end subroutine parvec
+CDIRD NOLIST
+C-----------------------------------------------------------------------
+C  /24.01.89/ UHS        LAST MODIFIED /26.07.04/    UHS FILTERM DATA D
+C-----------------------------------------------------------------------
+C
+      subroutine FILTER(A,B,C,D,E,F,G,H,BL,BU,AI,BI,CC,DI,EI,FI,GI,HI,
+     &                  MD,ND,ND1,MDY)
+C
+C     ACTUAL MATRICES FROM TERPSICHORE ARE USED FOR PAMERA
+C     BECAUSE OF NEGATIVE JACOBIAN LHS-> - LHS !
+C
+CCOMDECK COMBLAP  COMMON -> PARAMETERS                  /03/02/89/
+C
+C--sh-000901     $            ,TMP1,TMP2,TMPY1,TMPY2,AMAT,W,SCR1,SCR2
+C
+C
+C.. Implicits ..
+      USE tpr_param, ONLY: iunit_16, lscreen_trp
+      implicit none
+C
+C.. Formal Arguments ..
+      integer ND,MD,ND1,MDY
+c
+      real A(MD,MD,ND)  ,B(MD,MD,ND1) ,C(MD,MD,ND) ,D(MDY,MDY,ND) ,
+     &     E(MD,MDY,ND) ,F(MDY,MD,ND) ,G(MDY,MD,ND),H(MD,MDY,ND)  ,
+     &     BL(MD,MD,ND) ,BU(MD,MD,ND) ,
+     &     AI(MD,MD,ND) ,BI(MD,MD,ND1),CC(MD,MD,ND),DI(MDY,MDY,ND),
+     &     EI(MD,MDY,ND),FI(MDY,MD,ND),GI(MDY,MD,ND),HI(MD,MDY,ND)
+C
+C.. Local Scalars ..
+      integer I,J,K
+!      include 'common_auxint.inc'
+!      include 'common_compam.inc'
+C
+C ... Executable Statements ...
+C
+ 1000 format (
+     &/2x,'*************  FILTER  ************************'//2x,
+     &' MATRICES FROM TERPSICHORE ARE USED FOR PAMERA '//2x,
+     &' A -> -A ETC BECAUSE OF SIGN(BJAC)             '//2x,
+     &'*************  FILTER  ************************'/)
+C
+C
+      IF (lscreen_trp) write (6,1000)
+      write (iunit_16,1000)
+      IF (lscreen_trp) write (6,*) MD, ND, ND, ND1
+      write (iunit_16,*) MD, ND, ND, ND1
+C     WRITE (IUNIT_16,1002)
+C1002 FORMAT(/'   FILTER: B,A,C,D,E,F,G,H'/)
+C     I = 0
+C     WRITE(16,1003)   B(1,1,1),B(1,2,1),B(2,1,1),B(2,2,1),I
+C     WRITE (16,1004)
+C1003 FORMAT(1X,1P4E14.6,I4)
+C
+C     DO 400 I = 1,ND
+C     WRITE (16,1004)
+C
+C     WRITE (16,1003) B(1,1,I+1),B(1,2,I+1),B(2,1,I+1),B(2,2,I+1),I
+C     WRITE (16,1003)  A(1,1,I), A(1,2,I), A(2,1,I), A(2,2,I),I
+C     WRITE (16,1003)  C(1,1,I), C(1,2,I), C(2,1,I), C(2,2,I),I
+C     WRITE (16,1003)  D(1,1,I), D(1,2,I), D(2,1,I), D(2,2,I),I
+C     WRITE (16,1003)  E(1,1,I), E(1,2,I), E(2,1,I), E(2,2,I),I
+C     WRITE (16,1003)  F(1,1,I), F(1,2,I), F(2,1,I), F(2,2,I),I
+C     WRITE (16,1003)  G(1,1,I), G(1,2,I), G(2,1,I), G(2,2,I),I
+C     WRITE (16,1003)  H(1,1,I), H(1,2,I), H(2,1,I), H(2,2,I),I
+C     WRITE (16,1003) BL(1,1,I),BL(1,2,I),BL(2,1,I),BL(2,2,I),I
+C     WRITE (16,1003) BU(1,1,I),BU(1,2,I),BU(2,1,I),BU(2,2,I),I
+C 400 WRITE (16,1004)
+C1004 FORMAT(/)
+C
+C     SAVE A,B,... -> AI,BI,... FOR CALCULATION OF RAYLEIGH QU.
+C     SWITCH SIGNS DUE TO NEGATIVE JACOBIAN
+C
+      do I = 1,ND1
+        do J = 1,MD
+          do K = 1,MD
+            B(J,K,I) = -B(J,K,I)
+            BI(J,K,I) = B(J,K,I)
+          end do
+        end do
+      end do
+C
+      do I = 1,ND
+        do J = 1,MD
+          do K = 1,MD
+            BL(J,K,I) = -BL(J,K,I)
+            BU(J,K,I) = -BU(J,K,I)
+            A(J,K,I) = -A(J,K,I)
+            AI(J,K,I) = A(J,K,I)
+            C(J,K,I) = -C(J,K,I)
+            CC(J,K,I) = C(J,K,I)
+          end do
+        end do
+      end do
+      do I = 1,ND
+        do J = 1,MDY
+          do K = 1,MDY
+            D(J,K,I) = -D(J,K,I)
+            DI(J,K,I) = D(J,K,I)
+          end do
+        end do
+      end do
+      do I = 1,ND
+        do J = 1,MD
+          do K = 1,MDY
+            E(J,K,I) = -E(J,K,I)
+            EI(J,K,I) = E(J,K,I)
+            H(J,K,I) = -H(J,K,I)
+            HI(J,K,I) = H(J,K,I)
+          end do
+        end do
+      end do
+      do I = 1,ND
+        do J = 1,MDY
+          do K = 1,MD
+            F(J,K,I) = -F(J,K,I)
+            FI(J,K,I) = F(J,K,I)
+            G(J,K,I) = -G(J,K,I)
+            GI(J,K,I) = G(J,K,I)
+          end do
+        end do
+      end do
+C
+      end subroutine filter
+CDIRD NOLIST
+C-----------------------------------------------------------------------
+C  /13.12.00/ UHS        LAST MODIFIED /15.07.04/    UHS RESTORM DATA D
+C-----------------------------------------------------------------------
+C
+      subroutine RESTOR(A,B,C,D,E,F,G,H,AI,BI,CC,DI,EI,FI,GI,HI,MD,ND,
+     &                  ND1,MDY)
+C
+C     RESTORE MATRICES FOR RECOMPUTATION OF EIGENVALUE
+C
+C.. Implicits ..
+      USE tpr_param, ONLY: iunit_16, lscreen_trp
+      implicit none
+C
+C.. Formal Arguments ..
+      integer ND,MD,ND1,MDY
+      real A(MD,MD,ND)  ,B(MD,MD,ND1) ,C(MD,MD,ND)  ,D(MDY,MDY,ND) ,
+     &     E(MD,MDY,ND) ,F(MDY,MD,ND) ,G(MDY,MD,ND) ,H(MD,MDY,ND)  ,
+     &     AI(MD,MD,ND) ,BI(MD,MD,ND1),CC(MD,MD,ND) ,DI(MDY,MDY,ND),
+     &     EI(MD,MDY,ND),FI(MDY,MD,ND),GI(MDY,MD,ND),HI(MD,MDY,ND)
+C
+C.. Local Scalars ..
+      integer I,J,K
+C
+C ... Executable Statements ...
+C
+ 1000 format (
+     &/2x,'************* RESTOR  *************************'//2x,
+     &' MATRICES FROM TERPSICHORE ARE USED FOR PAMERA '//2x,
+     &' A -> -A ETC BECAUSE OF SIGN(BJAC)             '//2x,
+     &'*************  RESTOR  ************************'/)
+C
+C
+      IF (lscreen_trp) write (6,1000)
+      write (iunit_16,1000)
+C      write (6,*) M, N, ND, ND1
+C      write (16,*) M, N, ND, ND1
+C     WRITE (16,1002)
+C1002 FORMAT(/'   RESTOR: B,A,C,D,E,F,G,H'/)
+C     I = 0
+C     WRITE(16,1003)   B(1,1,1),B(1,2,1),B(2,1,1),B(2,2,1),I
+C     WRITE (16,1004)
+C1003 FORMAT(1X,1P4E14.6,I4)
+C
+C     DO 400 I = 1,ND
+C     WRITE (16,1004)
+C
+C     WRITE (16,1003) B(1,1,I+1),B(1,2,I+1),B(2,1,I+1),B(2,2,I+1),I
+C     WRITE (16,1003)  A(1,1,I), A(1,2,I), A(2,1,I), A(2,2,I),I
+C     WRITE (16,1003)  C(1,1,I), C(1,2,I), C(2,1,I), C(2,2,I),I
+C     WRITE (16,1003)  D(1,1,I), D(1,2,I), D(2,1,I), D(2,2,I),I
+C     WRITE (16,1003)  E(1,1,I), E(1,2,I), E(2,1,I), E(2,2,I),I
+C     WRITE (16,1003)  F(1,1,I), F(1,2,I), F(2,1,I), F(2,2,I),I
+C     WRITE (16,1003)  G(1,1,I), G(1,2,I), G(2,1,I), G(2,2,I),I
+C     WRITE (16,1003)  H(1,1,I), H(1,2,I), H(2,1,I), H(2,2,I),I
+C     WRITE (16,1003) BL(1,1,I),BL(1,2,I),BL(2,1,I),BL(2,2,I),I
+C     WRITE (16,1003) BU(1,1,I),BU(1,2,I),BU(2,1,I),BU(2,2,I),I
+C 400 WRITE (16,1004)
+C1004 FORMAT(/)
+C
+C     SAVE A,B,... -> AI,BI,... FOR CALCULATION OF RAYLEIGH QU.
+C     SWITCH SIGNS DUE TO NEGATIVE JACOBIAN
+C
+      do I = 1,ND1
+        do J = 1,MD
+          do K = 1,MD
+            B(J,K,I) = BI(J,K,I)
+          end do
+        end do
+      end do
+C
+      do I = 1,ND
+        do J = 1,MD
+          do K = 1,MD
+            A(J,K,I) = AI(J,K,I)
+            C(J,K,I) = CC(J,K,I)
+          end do
+        end do
+      end do
+      do I = 1,ND
+        do J = 1,MDY
+          do K = 1,MDY
+            D(J,K,I) = DI(J,K,I)
+          end do
+        end do
+      end do
+      do I = 1,ND
+        do J = 1,MD
+          do K = 1,MDY
+            E(J,K,I) = EI(J,K,I)
+            H(J,K,I) = HI(J,K,I)
+          end do
+        end do
+      end do
+      do I = 1,ND
+        do J = 1,MDY
+          do K = 1,MD
+            F(J,K,I) = FI(J,K,I)
+            G(J,K,I) = GI(J,K,I)
+          end do
+        end do
+      end do
+      end subroutine restor
+!
+!      END BLOCK TPRGL0

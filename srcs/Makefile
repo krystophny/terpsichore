@@ -1,0 +1,125 @@
+#
+#  Makefile 
+#  000725 by Stefan Haberhauer NEC-ESS 
+#
+
+# Suffixes rule
+.SUFFIXES :
+.SUFFIXES : .o .f 
+
+# F90 compiler
+#F90 = sxf90
+F90=gfortran
+
+# options to invalidate environment variable for F90
+#CLEARFLAGS = -clear 
+CLEARFLAGS =
+
+# F90 user compile options
+#FFLOAT = -float0 -ew -sx4
+#FFLOAT = -float0 -ew -sx5
+#FHOPT = -Chopt
+#FBASE = -P stack -f0 -eb \
+#        -Wf,-pvctl noassume loopcnt=100000 vr256 vwork=stack vworksz=4M noverrchk novlchk matmul
+#FFLAGS = ${FFLOAT} ${FBASE} 
+#FFLAGS = -w -r8 -i4 -O3 -xT
+#FFLAGS = -fdefault-real-8 -O3
+#FFLAGS = -fdefault-real-8 -O3 -fallow-argument-mismatch   #For MAC
+FFLAGS = -fdefault-real-8 -O3 -fbacktrace -Wno-argument-mismatch -fbounds-check #T1E
+# linker
+LD = ${F90}
+
+# link options
+#LDFLAGS = ${FFLOAT}
+#LDFLAGS = ${FFLAGS} -Wl,-framework -Wl,accelerate      !For MAC
+#LDFLAGS = ${FFLAGS} -Wl,-framework -Wl,vecLib -lSystemStubs
+LDFLAGS = ${FFLAGS}
+
+# link library
+#LIBRARY = -leispack_64 -lblas_64
+##float2 LIBRARY = -leispack -lblas
+
+EXEC = tpr_ap.x
+
+MODULES = tpr_modules_ap.f
+
+FSRCS = materp_ap.f \
+	tprgl0_block_ap.f \
+	tprgl1_block_ap.f \
+	tprgl2_block_ap.f \
+	tprgl3_block_ap.f \
+	tprgl5_block_ap.f \
+	pamera_block_24.f \
+	mtasks_ap.f \
+	functions90_it.f \
+	blas3rf90.f
+
+OBJS = 	tpr_modules_ap.o \
+	materp_ap.o \
+	tprgl0_block_ap.o \
+	tprgl1_block_ap.o \
+	tprgl2_block_ap.o \
+	tprgl3_block_ap.o \
+	tprgl5_block_ap.o \
+	pamera_block_24.o \
+	mtasks_ap.o \
+        functions90_it.o \
+	blas3rf90.o
+
+${EXEC} : ${OBJS} 
+	${LD} ${CLEARFLAGS} -o ${EXEC} ${LDFLAGS} ${OBJS} ${LIBRARY}
+
+# General rule
+.f.o :
+	${F90} ${CLEARFLAGS} -c ${FINL} ${FFLAGS} $<
+
+# High optimization
+tpr_modules_ap.o : tpr_modules_ap.f
+	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
+
+materp_ap.o : materp_ap.f
+	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
+# 
+tprgl0_block_ap.o: tprgl0_block_ap.f tpr_modules_ap.o
+	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
+
+tprgl1_block_ap.o: tprgl1_block_ap.f
+	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
+
+tprgl2_block_ap.o: tprgl2_block_ap.f
+	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
+
+tprgl3.module_ap.o: tprgl3.module_ap.f
+	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
+
+tprgl5_block_ap.o: tprgl5_block_ap.f 
+	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
+
+pamera_block_24.o: pamera_block_24.f
+	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
+
+mtasks_ap.o: mtasks_ap.f tpr_modules_ap.o
+	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
+
+functions90_it.o: functions90_it.f
+	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
+
+blas3r90.o: blas3r90.f
+	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
+
+#gatvac.o: gatvac.f
+#	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
+
+newcase:
+	@rm tpr_modules_ap.o tprgl0_block_ap.o blas3r90.o
+	make
+
+clean :
+	@rm -f ${EXEC} ${OBJS} *.L *.mod
+
+
+# Dependencies of FORTRAN source files
+#mtasks_ap.f: common_auxint.inc common_compam.inc
+#pamera.module.f: common_auxint.inc common_compam.inc
+#materp_ap.f: parsol.inc
+#tprgl0_block_ap.f: parsol.inc
