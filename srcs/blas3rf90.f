@@ -1,0 +1,406 @@
+!      MODULE BLAS3R
+!      CONTAINS
+      subroutine xmxm(a,lda,b,ldb,c,ldc)
+C 
+C.. Implicits .. 
+      implicit none
+C 
+C.. Formal Arguments .. 
+C.. In/Out Status: Read, Not Written ..
+      integer ldb
+C.. In/Out Status: Read, Not Written ..
+      integer lda
+C.. In/Out Status: Read, Not Written ..
+      integer ldc
+C.. In/Out Status: Maybe Read, Not Written ..
+      real a(lda,ldb)
+C.. In/Out Status: Maybe Read, Not Written ..
+      real b(ldb,ldc)
+C.. In/Out Status: Maybe Read, Maybe Written ..
+      real c(lda,ldc)
+C 
+C.. Local Scalars .. 
+      integer k
+C 
+C.. External Calls .. 
+      external xmxv
+C 
+C ... Executable Statements ...
+C 
+C       call mxm(a,lda,b,ldb,c,ldc)
+      do k = 1,ldc
+        call xmxv(a,lda,b(1,k),ldb,c(1,k))
+      end do
+      end subroutine xmxm
+C****************************************************************************A
+      subroutine xmxv(a,lda,x,ldb,y)
+C 
+C.. Implicits .. 
+      implicit none
+C 
+C.. Formal Arguments .. 
+C.. In/Out Status: Read, Not Written ..
+      integer ldb
+C.. In/Out Status: Read, Not Written ..
+      integer lda
+C.. In/Out Status: Maybe Read, Not Written ..
+      real a(lda,ldb)
+C.. In/Out Status: Maybe Read, Not Written ..
+      real x(ldb)
+C.. In/Out Status: Maybe Read, Maybe Written ..
+      real y(lda)
+C 
+C.. Local Scalars .. 
+      integer i,j
+C 
+C ... Executable Statements ...
+C 
+C       call mxv(a,lda,x,ldb,y)
+      do i = 1,lda
+        y(i) = 0.0
+        do j = 1,ldb
+          y(i) = y(i) + a(i,j)*x(j)
+        end do
+      end do
+      end subroutine xmxv
+C****************************************************************************A
+      subroutine XMINV(AB,N,ND,SCR,DET,EPS,M,MODE)
+C
+C     LINPACK SIMULATION OF CRAY-MINV
+C
+C     AB      AUGMENTED MATRIX  FIRST DIMENSION IS ND
+C     N       ORDER OF MATRIX
+C     ND      FIRST DIMENSION OF MATRIX AB
+C     SCR     SCRATCH VECTOR OF DIMENSION AT LEAST 2*N
+C     DET     DETERMINANT
+C     EPS     TOLERANCE FOR THE PRODUCT OF PIVOT ELEMENTS
+C                         ----> NOT NEEDED HERE
+C     M       > 0 NUMBER OF SYSTEMS OF LINEAR EQUATIONS TO SOLVE
+C             = 0 DETERMINANT IS COMPUTED
+C     MODE    = 1 AB IS OVERWRITTEN WITH INV (AB)
+C             = 0 DETERMINANT AS WELL AS INVERSE ARE NOT COMPUTED
+C                 ONLY EQUATIONS ARE SOLVED  (IF ANY)
+C                 MATRIX IS NOT SAVED IN THIS CASE
+C
+C--sh-000829      REAL AB(ND,1), SCR(1), DT(2)
+C--sh+000829>>>>>>>>>>
+C 
+C.. Implicits .. 
+      implicit none
+C 
+C.. Formal Arguments .. 
+      integer ND,N,SCR(*),M,MODE
+      real AB(ND,*),DET,EPS
+C 
+C.. Local Scalars .. 
+      integer I,INFO
+C 
+C.. Local Arrays .. 
+      real DT(2),WORK(ND)
+C 
+C.. External Calls .. 
+      external SGEDI, SGEFA, SGESL
+C 
+C ... Executable Statements ...
+C 
+      do i=1,2
+         DT(i) = 0.0
+      end do
+C--sh+000829<<<<<<<<<<      
+C
+C     PERFORM L-U DECOMPOSITION
+C
+C     CALL SGECO (AB(1,1), ND, N, SCR, RCOND, SCR(N+1))
+      call SGEFA(AB(1,1),ND,N,SCR,INFO)
+C
+C     SOLVE LINEAR EQUATIONS IF ANY
+C
+      if (M .ne. 0) then
+        do I = 1,M
+          call SGESL(AB(1,1),ND,N,SCR,AB(1,N+I),0)
+        end do
+      end if
+      if (MODE .ne. 0) then
+C
+C     COMPUTE DETERMINANT AND INVERSE
+C
+C--sh-000831      CALL SGEDI(AB, ND, N, SCR(1), DT, SCR(N+1), 11)
+C--sh+000831>>>>>>>>>>
+        call SGEDI(AB,ND,N,SCR(1),DT,WORK(1),11)
+C--sh+000831<<<<<<<<<<                                        
+        DET = DT(1) * (10.0**DT(2))
+      end if
+      end subroutine xminv
+C****************************************************************************A
+      subroutine SGEDI(A,LDA,N,IPVT,DET,WORK,JOB)
+C--sh-000829      INTEGER LDA,N,IPVT(1),JOB
+C--sh-000829      REAL A(LDA,1),DET(2),WORK(1)
+C--sh+000829>>>>>>>>>>
+C 
+C.. Implicits .. 
+      implicit none
+C 
+C.. Formal Arguments .. 
+      integer LDA,N,IPVT(*),JOB
+      real A(LDA,*),DET(2),WORK(*)
+C 
+C.. Local Scalars .. 
+      integer I,J,K,KB,KP1,L,NM1
+      real T,TEN
+C 
+C.. External Calls .. 
+      external SAXPY, SSCAL, SSWAP
+C 
+C.. Intrinsic Functions .. 
+      intrinsic ABS, MOD
+C 
+C ... Executable Statements ...
+C 
+C
+C
+C     COMPUTE DETERMINANT
+C
+      if (JOB/10 .ne. 0) then
+        DET(1) = 1.0e0
+        DET(2) = 0.0e0
+        TEN = 10.0e0
+        do I = 1,N
+          if (IPVT(I) .ne. I) then
+            DET(1) = -DET(1)
+          end if
+          DET(1) = A(I,I) * DET(1)
+C        ...EXIT
+          if (DET(1) .eq. 0.0e0) goto 1000
+          do while (ABS(DET(1)) .lt. 1.0e0)
+            DET(1) = TEN * DET(1)
+            DET(2) = DET(2) - 1.0e0
+          end do
+          do while (ABS(DET(1)) .ge. TEN)
+            DET(1) = DET(1) / TEN
+            DET(2) = DET(2) + 1.0e0
+          end do
+        end do
+      end if
+C
+C     COMPUTE INVERSE(U)
+C
+ 1000 if (MOD(JOB,10) .eq. 0) return
+      do K = 1,N
+        A(K,K) = 1.0e0 / A(K,K)
+        T = -A(K,K)
+        call SSCAL(K-1,T,A(1,K),1)
+        KP1 = K + 1
+        if (N .ge. KP1) then
+          do J = KP1,N
+            T = A(K,J)
+            A(K,J) = 0.0e0
+            call SAXPY(K,T,A(1,K),1,A(1,J),1)
+          end do
+        end if
+      end do
+C
+C        FORM INVERSE(U)*INVERSE(L)
+C
+      NM1 = N - 1
+      if (NM1 .lt. 1) return
+      do KB = 1,NM1
+        K = N - KB
+        KP1 = K + 1
+        do I = KP1,N
+          WORK(I) = A(I,K)
+          A(I,K) = 0.0e0
+        end do
+        do J = KP1,N
+          T = WORK(J)
+          call SAXPY(N,T,A(1,J),1,A(1,K),1)
+        end do
+        L = IPVT(K)
+        if (L .ne. K) then
+          call SSWAP(N,A(1,K),1,A(1,L),1)
+        end if
+      end do
+      end subroutine sgedi
+C****************************************************************************A
+      subroutine SGEFA(A,LDA,N,IPVT,INFO)
+C--sh-000829      INTEGER LDA,N,IPVT(1),INFO
+C--sh-000829      REAL A(LDA,1)
+C--sh+000829>>>>>>>>>>
+C 
+C.. Implicits .. 
+      implicit none
+C 
+C.. Formal Arguments .. 
+C.. In/Out Status: Read, Not Written ..
+      integer LDA
+C.. In/Out Status: Maybe Read, Maybe Written ..
+      real A(LDA,*)
+C.. In/Out Status: Read, Not Written ..
+      integer N
+C.. In/Out Status: Not Read, Maybe Written ..
+      integer IPVT(*)
+C.. In/Out Status: Not Read, Overwritten ..
+      integer INFO
+C 
+C.. Local Scalars .. 
+      integer i,J,K,KP1,L,NM1
+      real T
+C 
+C.. External Functions .. 
+      integer ISAMAX
+      external ISAMAX
+C 
+C.. External Calls .. 
+      external SSCAL
+C 
+C ... Executable Statements ...
+C 
+C
+C
+C     GAUSSIAN ELIMINATION WITH PARTIAL PIVOTING
+C
+      INFO = 0
+      NM1 = N - 1
+      if (NM1 .ge. 1) then
+        do K = 1,NM1
+          KP1 = K + 1
+C
+C        FIND L = PIVOT INDEX
+C
+          L = ISAMAX(N-K+1,A(K,K),1) + K - 1
+          IPVT(K) = L
+C
+C        ZERO PIVOT IMPLIES THIS COLUMN ALREADY TRIANGULARIZED
+C
+          if (A(L,K) .eq. 0.0e0) then
+            INFO = K
+          else
+C
+C           INTERCHANGE IF NECESSARY
+C
+            if (L .ne. K) then
+              T = A(L,K)
+              A(L,K) = A(K,K)
+              A(K,K) = T
+            end if
+C
+C           COMPUTE MULTIPLIERS
+C
+            T = -1.0e0/A(K,K)
+            call SSCAL(N-K,T,A(K+1,K),1)
+C
+C           ROW ELIMINATION WITH COLUMN INDEXING
+C
+            do J = KP1,N
+              T = A(L,J)
+              if (L .ne. K) then
+                A(L,J) = A(K,J)
+                A(K,J) = T
+              end if
+C--sh-000725               CALL SAXPY(N-K,T,A(K+1,K),1,A(K+1,J),1)
+C--sh+000725>>>>>>>>>>
+              if (t .ne. 0.0) then
+                do i = k+1,n
+                  a(i,j) = a(i,j) + t*a(i,k)
+                end do
+              end if
+C--sh+000725<<<<<<<<<<
+C
+            end do
+          end if
+        end do
+      end if
+      IPVT(N) = N
+      if (A(N,N) .eq. 0.0e0) then
+        INFO = N
+      end if
+      end subroutine sgefa
+C****************************************************************************A
+      subroutine SGESL(A,LDA,N,IPVT,B,JOB)
+C--sh-000829      INTEGER LDA,N,IPVT(1),JOB
+C--sh-000829      REAL A(LDA,1),B(1)
+C--sh+000829>>>>>>>>>>
+C 
+C.. Implicits .. 
+      implicit none
+C 
+C.. Formal Arguments .. 
+C.. In/Out Status: Read, Not Written ..
+      integer LDA
+C.. In/Out Status: Maybe Read, Maybe Written ..
+      real A(LDA,*)
+C.. In/Out Status: Read, Not Written ..
+      integer N
+C.. In/Out Status: Maybe Read, Not Written ..
+      integer IPVT(*)
+C.. In/Out Status: Maybe Read, Maybe Written ..
+      real B(*)
+C.. In/Out Status: Read, Not Written ..
+      integer JOB
+C 
+C.. Local Scalars .. 
+      integer K,KB,L,NM1
+      real T
+C 
+C.. External Functions .. 
+      real SDOT
+      external SDOT
+C 
+C.. External Calls .. 
+      external SAXPY
+C 
+C ... Executable Statements ...
+C 
+C
+      NM1 = N - 1
+      if (JOB .ne. 0) then
+C
+C        JOB = NONZERO, SOLVE  TRANS(A) * X = B
+C        FIRST SOLVE  TRANS(U)*Y = B
+C
+        do K = 1,N
+          T = SDOT(K-1,A(1,K),1,B(1),1)
+          B(K) = (B(K)-T) / A(K,K)
+        end do
+C
+C        NOW SOLVE TRANS(L)*X = Y
+C
+        if (NM1 .lt. 1) return
+        do KB = 1,NM1
+          K = N - KB
+          B(K) = B(K) + SDOT(N-K,A(K+1,K),1,B(K+1),1)
+          L = IPVT(K)
+          if (L .ne. K) then
+            T = B(L)
+            B(L) = B(K)
+            B(K) = T
+          end if
+        end do
+      else
+C
+C        JOB = 0 , SOLVE  A * X = B
+C        FIRST SOLVE  L*Y = B
+C
+        if (NM1 .ge. 1) then
+          do K = 1,NM1
+            L = IPVT(K)
+            T = B(L)
+            if (L .ne. K) then
+              B(L) = B(K)
+              B(K) = T
+            end if
+            call SAXPY(N-K,T,A(K+1,K),1,B(K+1),1)
+          end do
+        end if
+C
+C        NOW SOLVE  U*X = Y
+C
+        do KB = 1,N
+          K = N + 1 - KB
+          B(K) = B(K) / A(K,K)
+          T = -B(K)
+          call SAXPY(K-1,T,A(1,K),1,B(1),1)
+        end do
+      end if
+      end subroutine sgesl
+!
+!      end module blas3rf90
