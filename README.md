@@ -1,26 +1,27 @@
-<!---
-# Copyright 2025 SPC-EPFL
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-# ----------------------------------------------------------------------
---!>
-<h3># To compile, simply:</h3>
+## Installation and test
+
+### To compile, simply:
 cd srcs<br>
-#make clean<br>
+\#make clean<br>
 make<br>
 
-<h3># To compile and test:</h3>
+### To compile and test:
 
 cd tests/QAS3_fx_cur_bench_n1/<br>
 ./run_QAS3_fx_cur_bench_n1.sh<br>
 *# It compares the output with expected values, only CPU time should be different*<br>
+
+## License
+The code is open source with Apache 2.0 license, see `License`
+
+## Contributing
+You are very welcome to contribute to the code, see `CONTRIBUTING.md`
+
+## Repository
+TERPSICHORE is presently maintained at https://gitlab.epfl.ch/spc/ublic/terpsichore
+
+## References
+* Anderson, D.V., Cooper, W.A., Gruber, R., Merazzi, S., Schwenn, U. (1990). TERPSICHORE: A Three-Dimensional Ideal Magnetohydrodynamic Stability Program. In: Devreese, J.T., Van Camp, P.E. (eds) Scientific Computing on Supercomputers II. Springer, Boston, MA. [https://doi.org/10.1007/978-1-4613-0659-7_8] (https://doi.org/10.1007/978-1-4613-0659-7_8)
+
+## Contact person
+Jonathan Graves, SPC-EPFL: jonathan.graves@epfl.ch
