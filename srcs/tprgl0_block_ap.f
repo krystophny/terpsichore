@@ -22,16 +22,16 @@ C
       use comerc
       use vacfun
       use cwalls
-C 
-C... FORMERLY Variables in Common Block /TRIGGS/ ... 
+C
+C... FORMERLY Variables in Common Block /TRIGGS/ ...
       allocate ( TCOS(NJK,LMNB),TSIN(NJK,LMNB),tsss(njk,lmnl),
      &     POL(NJK),TOR(NJK),TSC(max(lssl,lssd),njk))
-C... In/Out Status of Common: 
+C... In/Out Status of Common:
 C     For RV to RVQ: Maybe Read, Maybe Written
 C     For RVQT: Not Read, Maybe Written
 C     For GTTV to PERPV: Maybe Read, Maybe Written
-C 
-C... FORMERLY Variables in Common Block /VMCRSP/ ... 
+C
+C... FORMERLY Variables in Common Block /VMCRSP/ ...
       allocate (RV(NJK,0:NI),ZV(NJK,0:NI),RVT(NJK,0:NI),ZVT(NJK,0:NI),
      &     RVP(NJK,0:NI),ZVP(NJK,0:NI),RVQ(NJK,0:NI),RVQT(NJK,0:NI),
      &     GTTV(NJK,0:NI) ,GTPV(NJK,0:NI),GPPV(NJK,0:NI),VJAC(NJK,0:NI),
@@ -40,44 +40,44 @@ C... FORMERLY Variables in Common Block /VMCRSP/ ...
      &     stat=ierr21)
 !      common /VMCRSP/ RV,ZV,RVT,ZVT,RVP,ZVP,RVQ,RVQT,GTTV,GTPV,GPPV,
 !     &                VJAC,VBT,VBP,VBSQ
-C... In/Out Status of Common: 
+C... In/Out Status of Common:
 C     For VL to PGTPV: Maybe Read, Maybe Written
-C 
-C... FORMERLY Variables in Common Block /LAMBDA/ ... 
+C
+C... FORMERLY Variables in Common Block /LAMBDA/ ...
       allocate (VL(NJK,NI),vlt(NJK),vlp(NJK),PSIVT(NJK),PSIVP(NJK),
      &     PGPPV(NJK),PGTTV(NJK),PGTPV(NJK),stat=ierr10)
 !      common /LAMBDA/ VL,vlt,vlp,PSIVT,PSIVP,PGPPV,PGTTV,PGTPV
 C
-C...  FORMERLY Variables in Common Block /BOOMET/ ... 
+C...  FORMERLY Variables in Common Block /BOOMET/ ...
       allocate    (BJAC(NJK,0:NvI),BJACS(NJK,0:NI),GTTL(NJK,0:NvI),
      &     GTPL(NJK,0:NvI),GPPL(NJK,0:NvI),GSSL(NJK,0:NvI),
      &     GSTL(NJK,0:NvI),GSPL(NJK,0:Nvi),GSsu(NJK,0:NvI),stat=ierr4)
 !      common /BOOMET/ BJAC,BJACS,GTTL,GTPL,GPPL,GSSL,GSTL,GSsu
-C 
-C... FORMERLY Variables in Common Block /BDERIV/ ... 
+C
+C... FORMERLY Variables in Common Block /BDERIV/ ...
       allocate (BT(NJK,0:NI),BP(NJK,0:NI),BSQ(NJK,0:NI),SIGBS(NJK,0:NI),
      &          stat=ierr2)
 !      common /BDERIV/ BT,BP,BSQ,SIGBS
-C 
-C... FORMERLY Variables in Common Block /MAPPIN/ ... 
+C
+C... FORMERLY Variables in Common Block /MAPPIN/ ...
       allocate (VQ(NJK),sqgbsq(0:ni),VALF(NJK),VGAM(NJK),THV(NJK),
      &     VALFT(NJK),VGAMT(NJK),VJTOBJ(NJK),stat=ierr11)
 !      common /MAPPIN/ VQ,sqgbsq,VALF,VGAM,THV,VALFT,VGAMT,VJTOBJ
-C 
-C... FORMERLY Variables in Common Block /BOOFOU/ ... 
+C
+C... FORMERLY Variables in Common Block /BOOFOU/ ...
 !      allocate(FR(LMNB,NI),FZ(LMNB,NI),FPHV(LMNB,NI),FPHVT(LMNB,NI),
 !     &         FPHVP(LMNB,NI) ,fbsq (lmnb,ni)       ,FBJAC(LMNB,0:NI),
 !     &         FSIGMB(LMNB,NI),FTAUB(LMNB,NI)       ,FGPARP(LMNB,NI),
 !     &         FGPERP(LMNB,NI),FPHVI(LMNB,0:NI)     ,FSIGBS(LMNB,0:NI),
 !     &         FPARJP(LMNB,NI),FPARK(LMNB,NI)       ,stat=ierr3)
 !      common /BOOFOU/ FR,FZ,FPHV,FRI,FZI,FPHVI,FPHVT,FPHVP,fbsq,FBJAC,
-C... In/Out Status of Common: 
+C... In/Out Status of Common:
 C     For FR to FZ: Maybe Read, Maybe Written
 C     For FPHV: Not Read, Not Written
 C     For FRI to FZI: Maybe Read, Not Written
 C     For FPHVI to FPARK: Not Read, Not Written
-C 
-C... FORMERLY Variables in Common Block /BOOFOU/ ... 
+C
+C... FORMERLY Variables in Common Block /BOOFOU/ ...
       allocate(FRI(LMNB,0:NI),     FZI(LMNB,0:NI),
      $        FR(LMNB,NI),FZ(LMNB,NI),FPHV(LMNB,NI),FPHVT(LMNB,NI),
      &        FPHVP(LMNB,NI) ,fbsq (lmnb,ni)       ,FBJAC(LMNB,0:NI),
@@ -88,13 +88,13 @@ C... FORMERLY Variables in Common Block /BOOFOU/ ...
      &       ,stat=ierr3)
 !      common /BOOFOU/ FR,FZ,FPHV,FRI,FZI,FPHVI,FPHVT,FPHVP,fbsq,FBJAC,
 !     &                FBS
-C... In/Out Status of Common: 
+C... In/Out Status of Common:
 C     For R to Z: Maybe Read, Maybe Written
 C     For phv: Not Read, Not Written
 C     For RI to phvi: Not Read, Maybe Written
 C     For RT to PHVT: Not Read, Not Written
-C 
-C... FORMERLY Variables in Common Block /BOORSP/ ... 
+C
+C... FORMERLY Variables in Common Block /BOORSP/ ...
       allocate (      R(NJK,0:NI),Z(NJK,0:NI),phv(njk,ni),RI(NJK,0:NI),
      &     ZI(NJK,0:NI),phvi(njk,0:ni),RT(NJK,NI),ZT(NJK,NI),rs(njk,ni),
      &     RP(NJK,NI),ZP(NJK,NI),zs(njk,ni),RSq(NJK,NI),vkernl(njk),
@@ -103,23 +103,23 @@ C... FORMERLY Variables in Common Block /BOORSP/ ...
      &     PHVP(njk)     ,PHVT(njk)    , stat=ierr5)
 !      common /BOORSP/ R,Z,phv,RI,ZI,phvi,RT,ZT,rs,RP,ZP,zs,RSq,vkernl,
 !     &                PHVP,PHVT
-C... In/Out Status of Common: 
+C... In/Out Status of Common:
 C     For AL to dnb: Maybe Read, Maybe Written
-C 
-C... FORMERLY Variables in Common Block /COLAMN/ ... 
+C
+C... FORMERLY Variables in Common Block /COLAMN/ ...
       allocate  (AL(lmnb-1,lmnb+2),gla(3,lssl),dna(lmnb-1,2,lmnb-1),
      &     dnb(lmnb-1,2,lmnb-1),stat=ierr6)
 !     common /COLAMN/ AL,gla,dna,dnb
-C 
-C... FORMERLY Variables in Common Block /COMERC/ ... 
+C
+C... FORMERLY Variables in Common Block /COMERC/ ...
       allocate (BGRADG(njk),stat=ierr7)
 !     common /COMERC/ BGRADG
-C 
-C... In/Out Status of Common: 
+C
+C... In/Out Status of Common:
 C     For rpvi to zsppvi: Not Read, Maybe Written
 C     For rvac: Not Read, Not Written
-C 
-C... FORMERLY Variables in Common Block /vacfun/ ... 
+C
+C... FORMERLY Variables in Common Block /vacfun/ ...
       allocate (rpvi(njk),rppvi(njk),rstpvi(njk),vpvi(njk),vppvi(njk),
      &     vstpvi(njk),zpvi(njk),zppvi(njk),zstpvi(njk),rtpvi(njk),
      &     rspvi(njk),rsppvi(njk),vtpvi(njk),vspvi(njk),vsppvi(njk),
@@ -127,8 +127,8 @@ C... FORMERLY Variables in Common Block /vacfun/ ...
 !      common /vacfun/ rpvi,rppvi,rstpvi,vpvi,vppvi,vstpvi,zpvi,zppvi,
 !     &                zstpvi,rtpvi,rspvi,rsppvi,vtpvi,vspvi,vsppvi,
 !     &                ztpvi,zspvi,zsppvi,rvac
-C 
-C... FORMERLY Variables in Common Block /cwalls/ ... 
+C
+C... FORMERLY Variables in Common Block /cwalls/ ...
       allocate (rwall(njk),rtwall(njk),rpwall(njk),zwall(njk),
      &     ztwall(njk),zpwall(njk),stat=ierr22)
 !      common /cwalls/ rwall,rtwall,rpwall,zwall,ztwall,zpwall,rmxwal,
@@ -152,23 +152,23 @@ C
       use staxtr
 C
       save
-C 
-C.. ALLOCATE BLOCKS .. 
-C 
-C... FORMERLY Variables in Common Block /AUXSTA/ ... 
+C
+C.. ALLOCATE BLOCKS ..
+C
+C... FORMERLY Variables in Common Block /AUXSTA/ ...
 !      allocate
 !     &     (A0(NJK),A1(NJK),A2(NJK),A3(NJK),A4(NJK),A5(NJK),A6(NJK),
 !     &      A7(NJK),stat=ierr28)
-      allocate 
+      allocate
      &     (C0(LMNS,LMNS,NI),C1(LMNS,LMNS,NvI),C2(LMNS,LMNS,NvI),
      &     C3(LMNS,LMNS,NvI),C4(LMNS,LMNS,NvI),C5(LMNS,LMNS,NvI),
      &     C6(LMNS,LMNS,NvI),C7(LMNS,LMNS,NI),C8(LMNS,LMNS,NI),
      &     C9(LMNS,LMNS,NI),C10(lmns,lmns,NI),C11(LMNS,LMNS,NI),
      &     stat=ierr1)
 !      common /AUXSTA/ C0,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10
-C 
-C... FORMERLY Variables in Common Block /STAMAT/ ... 
-      allocate 
+C
+C... FORMERLY Variables in Common Block /STAMAT/ ...
+      allocate
      &    (A(LMNS,LMNS,NvI),B(LMNS,LMNS,0:NvI),C(LMNS,LMNS,NvI),
      &     D(LMNS,LMNS,NvI),E(LMNS,LMNS,NvI),F(LMNS,LMNS,NvI),
      &     G(LMNS,LMNS,NvI),H(LMNS,LMNS,NvI),BA(LMNS,LMNS,NvI),
@@ -177,12 +177,12 @@ C... FORMERLY Variables in Common Block /STAMAT/ ...
      &     BG(LMNS,LMNS,NvI),BH(LMNS,LMNS,NvI),BL(LMNS,LMNS,NvI),
      &     BU(LMNS,LMNS,NvI),stat=ierr14)
 !      common /STAMAT/ A,B,C,D,E,F,G,H,BA,BB,BC,BD,BE,BF,BG,BH,BL,BU
-C 
-C... FORMERLY Variables in Common Block /staxtr/ ... 
+C
+C... FORMERLY Variables in Common Block /staxtr/ ...
       allocate ( bBL(LMNS,LMNS,NvI),bBU(LMNS,LMNS,NvI),stat=ierr23)
 !      common /staxtr/ bBL,bBU
-C 
-C... FORMERLY Variables in Common Block /COTSKA/ ... 
+C
+C... FORMERLY Variables in Common Block /COTSKA/ ...
       allocate (cna(6,0:lssd),cnb(6,0:lssd),stat=ierr8)
 !      common /COTSKA/ cna,cnb
       end subroutine TPRALLOC_A
@@ -203,8 +203,8 @@ C
       use recd2w
 C
       save
-C 
-!      
+C
+!
       allocate(BT1(MD,MD)   ,BT2(MD,MD)    ,
      &          BTY1(MD,MD)  ,BTY2(MD,MD)   ,
      &          CTE1(MD,MD)  ,CTE2(MD,MD)   ,
@@ -218,7 +218,7 @@ C
      &          SC2(2*MD)    ,SCY1(2*MDY)   ,
      &          SCY2(2*MDY)  ,W(NA)         ,
      &          XPIVOT(MD)   ,YPIVOT(MDY)   ,stat=ierr24               )
-C 
+C
       allocate (AI(MD,MD,ND),BI(MD,MD,ND1),Cc(MD,MD,ND),
      &     DI(MDY,MDY,ND),EI(MD,MDY,ND),FI(MDY,MD,ND),GI(MDY,MD,ND),
      &     HI(MD,MDY,ND) ,stat=ierr25)
@@ -228,10 +228,10 @@ C--   ARRAYS FOR GREEN'S FUNCTIOM VACUUM  (not fully implemented)
       allocate (wvac(MD,MD),frg(lmnb),fzg(lmnb),fvg(lmnb))
 C...  FORMERLY Variables in Common Block /RECD2W/ ...
       allocate ( WLK(MD,MD,NvI),WPSI(NvI))
-C... FORMERLY Variables in Common Block /EIGVEC/ ... 
+C... FORMERLY Variables in Common Block /EIGVEC/ ...
       allocate (XI(MD,0:NvI),ETA(MD,NvI),XIO(MD,0:NvI),
      &     ETAO(MD,NvI),RMU(MD,NvI),RMUO(MD,NvI))
-C     
+C
       end subroutine TPRALLOC_S
 C     DIRD NOLIST
 C-----------------------------------------------------------------------
@@ -248,11 +248,11 @@ C
       use vmcfou
       use cwalls
       use walfou
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer i,IFSQ,insol,J,K,KPRES,L,lc,LCL,LCX,lr,M0,MN,MN0,MPNT,
      &        MPOL,MRZ,MSOLOV,mtbl,mxdif,N0,NIT,NPERIODS,NRHO,
      &        NRZ,NSI,NSIN,ntbl,NTHSOL,NTOR,NTOR0,nxdif,nzero,m,n
@@ -261,17 +261,17 @@ C.. Local Scalars ..
      &     ENM1,EP2,FLAMP,GMN,PHIPAM,phsign,PRAX,PSIB,qonax,
      &     RHO,rhohaf,RSOL,signz,THETA,TWO,VOLI,xlc,XM,XN,XRC,XZC
      &    ,SMNC,TMNC,PBMNC,PPMNC
-C 
-C.. Local Arrays .. 
+C
+C.. Local Arrays ..
       integer IP_997, IP_36, IP_30, IP_999
       parameter( IP_997=997, IP_36=36, IP_30=30, IP_999=999 )
-C.. External Calls .. 
+C.. External Calls ..
       external fdate
-C 
-C.. Intrinsic Functions .. 
+C
+C.. Intrinsic Functions ..
       intrinsic ATAN, COS, NINT, REAL, abs, sqrt, SUM
 !      include 'tprcom.inc'
-C 
+C
 C ... Executable Statements ...
       real, allocatable :: AIOTAH(:) ,AMASS(:) ,PRES(:) ,PHIP1(:),VOL(:)
      &                    ,VPMOM(:)
@@ -301,12 +301,12 @@ C ... Executable Statements ...
       EP2 = 0.0
       do i=1,IP_997
          AIOTAH(i) = 0.0
-         AMASS(i) = 0.0	 
-         PHIP1(i) = 0.0	 
-         PRES(i) = 0.0	 
-         AMASS(i) = 0.0	 
-         VOL(i) = 0.0	 
-         VPMOM(i) = 0.0	 
+         AMASS(i) = 0.0
+         PHIP1(i) = 0.0
+         PRES(i) = 0.0
+         AMASS(i) = 0.0
+         VOL(i) = 0.0
+         VPMOM(i) = 0.0
       end do
       do k=1,IP_997
          do j=-IP_30,IP_30
@@ -322,7 +322,7 @@ C ... Executable Statements ...
             end do
          end do
       end do
-C 
+C
 C
 C
 C-----------------------------------------------------------------------
@@ -454,7 +454,7 @@ C
       write (iunit_16,1002)
       IF (lscreen_trp) write (6,1002)
       allocate (lfrz(0:MMAXDF/2,-NMAXDF:NMAXDF))
-C     
+C
       do N = NMIN,NMAX
 C
  1003   format (5x,37i2,i3)
@@ -483,7 +483,7 @@ C
 C
       IF (LPRESS == 2)       THEN
        IF (lscreen_trp) write (6,1012)
-        ELSE 
+        ELSE
        IF (lscreen_trp) write (6,1013)
       END IF
  1012 format(//,'   PRESSURE GRADIENT FROM VMEC USED :: LPRESS=2')
@@ -534,7 +534,7 @@ C.. COMPUTE NUMBER OF BOOZER MODES FROM INPUT TABLE
            if (LFRZ(M,N) .ne. 0)            LMNB = LMNB + 1
          end do
        end do
-C... FORMERLY Variables in Common Block /TRIGGS/ ... 
+C... FORMERLY Variables in Common Block /TRIGGS/ ...
       allocate (MX(LMNV),NX(LMNV),ML(LMNB-1),NL(LMNB-1),
      &     MB(LMNB),NB(LMNB),
      &     lfx(-MMAXDF:MMAXDF,-NMAXDF:NMAXDF),
@@ -567,7 +567,7 @@ C     WRITE (16,*)LMNB,LMNL
       end do
 C
 C     WRITE (16,*)LMNB,LMNL
-C... FORMERLY Variables in Common Block /RADFCT/ ... 
+C... FORMERLY Variables in Common Block /RADFCT/ ...
       allocate (AM(NI),PTH(NI),PVP(NI),PVPI(NI),FPP(NI+1),FTP(NI+1),
      &     PPI(NI),PP(NI),FPPP(NI+1),FTPP(NI+1),AIOTA(NI),VVP(NI),
      &     f0(ni),f1(ni),f2(ni),f3(ni),fpppp(ni),ftppp(ni),WMAGV(NI),
@@ -575,11 +575,11 @@ C... FORMERLY Variables in Common Block /RADFCT/ ...
      &     CIP(NI),CJP(NI),CIPI(NI),CJPI(NI),ppp(ni),glm(ni,4),VP(NvI),
      &     VPP(NI),EQUIV(NI),EQUI(NI),PARPVI(NI),PARPAV(NI),s(0:nvi))
 C
-C... FORMERLY Variables in Common Block /VMCFOU/ ... 
+C... FORMERLY Variables in Common Block /VMCFOU/ ...
       allocate (FRV(LMNV,0:NI),FZV(LMNV,0:NI) ,FVL(LMNB,NI),
      &     FVLI(LMNB,0:NI) ,FVJAC(LMNB,0:NI)  ,FSIGMV(LMNV,0:NI),
      &     FTAUV(LMNV,0:NI),FPARPV(LMNV,0:NI) ,FPERPV(LMNV,0:NI))
-!     
+!
       M0 = 0
       N0 = 0
       LCX = 0
@@ -918,7 +918,7 @@ C
 !      stop
 !      end if
 C
-C... Variables in Common Block /walfou/ ... 
+C... Variables in Common Block /walfou/ ...
       allocate ( mwall(13),nwall(13))
       allocate (frwall(13),fzwall(13))
 !      common /walfou/ frwall,fzwall,mwall,nwall
@@ -1000,7 +1000,7 @@ C
 !        write (iunit_16,1052) mwall(i), nwall(i), frwall(i), fzwall(i)
 !      end do
  1052   format (2i7,1p2e12.4)
-!C
+C
 C-WALL AT phi=0
       rmxwal = frwall(1) + frwall(2) + frwall(3) + frwall(4) + frwall(5)
      &         + frwall(6) + frwall(7) + frwall(8) + frwall(9) +
@@ -1020,7 +1020,7 @@ C  15.12.89        LAST MODIFICATION 14.06.16     UHS: cospol DATA D
 C-----------------------------------------------------------------------
 C
       subroutine veqrec
-C 
+C
       use tpr_param
       use physeq
       use radfct
@@ -1033,19 +1033,19 @@ C
       use colamn
       use lambda
       use vacfun
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
 C
-C.. Local Scalars .. 
+C.. Local Scalars ..
       integer lmap
-C 
-C.. External Calls .. 
+C
+C.. External Calls ..
       external LGIKVM, cospol, mtaskl, vforce
 !      include 'tprcom.inc'
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C-----------------------------------------------------------------------
 C
@@ -1115,24 +1115,24 @@ C
       use triggs
       use vmcfou
       use boofou
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
 C
 C     WRITES EQUILIBRIUM COEFFICIENTS TO UNIT 17
 C     IF LMAP =1: ORIGINAL DATA ARE USED,
 C     IF LMAP =2: BC AFTER THE MAPPING ARE USED
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
 C.. In/Out Status: Read, Not Written ..
       integer LMAP
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer I,L
 !      include 'tprcom.inc'
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
       if (LMAP .eq. 1) then
 C
@@ -1192,18 +1192,18 @@ C
       use cwalls
       use walfou
       use comerc
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. External Calls .. 
+C
+C.. External Calls ..
       external BOPHYS, CONWAL, PLAVAC, VACMET, extint, metric, vmtobo
 !     &        ,gatvac
-C 
+C
 !      include 'tprcom.inc'
-C     
+C
 C ... Executable Statements ...
-C 
+C
 C
 C     PERFORM MAPPING TO BOOZER COORDINATES.
 C
@@ -1218,7 +1218,7 @@ C 10   continue
       deallocate (vl, vbt, vbp, vbsq, sigmav, parpv, perpv, tauv)
       deallocate (fvalf, fvgam, fvb, fvq, fphvt, fphvp)
       deallocate (vq, sqgbsq, valf, vgam, valft, vgamt, vjtobj)
-C     
+C
 C     COMPUTE R/Z/PHI ON THE HALF INTEGER GRID.
 C
 C      do 20 l = 1,lmnb
@@ -1237,7 +1237,7 @@ C      do 30 i = 1,ni
      &            fgparp,gparp,fgperp,gperp,fsigmb,sigmab)
 C 30   continue
       deallocate (fsigmb)
-C     
+C
       if (ivac .ne. 0) then
 C
  500    format (
@@ -1271,7 +1271,7 @@ C
      &                  vspvi,zspvi,rstpvi,vstpvi,zstpvi,rsppvi,vsppvi,
      &                  zsppvi,rwall,zwall,rtwall,ztwall,rpwall,zpwall)
 !!      deallocate (fr, fz)
-C     
+C
 C     PRESCRIBED CONDUCTING WALL
 C
         if (nowall .eq. 1) then
@@ -1300,7 +1300,7 @@ C      do 40 i=1,ivac
      &       ,zsppvi,rwall,zwall,rtwall,ztwall,rpwall,zpwall,rvac)
       end if
       deallocate (RI, ZI, PHVI, RSQ, PHVT, PHVP)
-C     
+C
       call BOPHYS(ni,njk,lmnb,lmnb0,mm,nmin,nmax,lcurrf,
      &            lvmtpr,lpress,rplmin,djp,dtdp,s,ftp,fpp,ftpp,fppp,ci,
      &            cj,cip,cjp,pp,wmag,vp,cipi,cjpi,pvpi,pth,ppi,equi,civ,
@@ -1322,7 +1322,7 @@ c-- Choose distance = sqrt(Volume/2pi R_0) or R_0.
  1001   format  (/,20x,'PLASMA VOLUME  = ', 1p1e15.6,'  m^3')
        WALF  = TPI * TPI * TPI * FR(lmnb0,NI)*FBSQ(lmnb0,NI) / WALF
          IF (lscreen_trp)        write (6,1002) WALF
- 1002   format  (/,20x,'AFVEN FREQUENCY SQUARED x MU_0 x MASS DENSITY  
+ 1002   format  (/,20x,'AFVEN FREQUENCY SQUARED x MU_0 x MASS DENSITY
      &  = ',        1p1e15.6)
 !       WALF  = tpi * tpi * fbsq(lmnb0,NI)/ (FR(lmnb0,NI)*FR(lmnb0,NI))
         deallocate (FBSQ)
@@ -1337,20 +1337,20 @@ C
       use physeq
       use triggs
       use compam
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer JK,LC,lr,LS,mxdif,nxdif,nxdifr
-C 
-C.. Intrinsic Functions .. 
+C
+C.. Intrinsic Functions ..
       intrinsic ATAN, SIN, cos, mod
 !      include 'common_compam.inc'
 !      include 'tprcom.inc'
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C-----------------------------------------------------------------------
 C
@@ -1494,7 +1494,7 @@ C
               lsx(mxdif,nxdifr,0) = lss
 !              if (mxdif.lt.-55 .or. mxdif.gt.263 .or. nxdifr.lt.-42 .or.
 !     &            nxdifr.gt.42) goto 1000
-               if (mxdif.lt.-mmaxdf .or. mxdif.gt.mmaxdf .or. 
+               if (mxdif.lt.-mmaxdf .or. mxdif.gt.mmaxdf .or.
      &            nxdifr.lt.-nmaxdf .or. nxdifr.gt.nmaxdf) goto 1000
             end if
           end if
@@ -1514,7 +1514,7 @@ C
               lsx(mxdif,nxdifr,0) = lss
 !              if (mxdif.lt.-55 .or. mxdif.gt.263 .or. nxdifr.lt.-42 .or.
 !     &            nxdifr.gt.42) goto 1000
-               if (mxdif.lt.-mmaxdf .or. mxdif.gt.mmaxdf .or. 
+               if (mxdif.lt.-mmaxdf .or. mxdif.gt.mmaxdf .or.
      &            nxdifr.lt.-nmaxdf .or. nxdifr.gt.nmaxdf) goto 1000
             end if
           end if
@@ -1572,23 +1572,23 @@ C
       use auxsta
       use cotska
       use staxtr
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
 C
 C----------------------------------------------------------------------C
 C     MULTITASK THE COMPUTATION OF THE FOURIER INTEGRALS
 C-----------------------------------------------------------------------
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer i,lc,lr
-C 
-C.. External Calls .. 
+C
+C.. External Calls ..
       external FOURIN, LHSMAT, RHSMAT
 !      include 'tprcom.inc'
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 Cpara      DO 500 NPR = 1,NPROCS
 C      do 500 i = 1,ni+ivac
@@ -1629,18 +1629,18 @@ C
       subroutine ENERGY(NI,IVAC,LMNS,S,XI,ETA,BU,BL,AI,CC,DI,EI,FI,GI,
      &                  HI,WLK,BA,BB,BC,BD,BE,BF,BG,BH,WPSI,OMEGA2,WP,WK
      &                 ,WALF,LRHSPR,FTP,FPP,GLM,MD,ND,ND1,MDY)
-C 
+C
 C----------------------------------------------------------------------C
 C     RECONSTRUCTION OF COMPONENTS OF THE POTENTIAL AND KINETIC ENERGY.
 C----------------------------------------------------------------------C
 C
-C.. Implicits .. 
+C.. Implicits ..
       USE tpr_param, ONLY: iunit_16, lscreen_trp
       implicit none
 C
-C 
+C
 C.. Formal Arguments
-      integer :: ni, ivac, lmns, lrhspr, MD, ND, ND1, MDY 
+      integer :: ni, ivac, lmns, lrhspr, MD, ND, ND1, MDY
       real :: OMEGA2,WK,WP, WALF
       real, dimension(0:ND) :: s
       real, dimension(ND) :: wpsi
@@ -1653,17 +1653,17 @@ C.. Formal Arguments
       real, dimension(MD,MDY,ND)    :: EI, HI, BE, BH
       real, dimension(MDY,MD,ND)    :: FI, GI, BF, BG
       real, dimension(MDY,MDY,ND)   :: DI, BD
-C.. Local Scalars .. 
+C.. Local Scalars ..
       integer :: I,LC,LR
       real :: dsvar,gmer,gmerc,gmerni,gmecni,qedge,qsurf,growth,sgn
-C 
-C.. Intrinsic Functions .. 
+C
+C.. Intrinsic Functions ..
       intrinsic abs, sqrt
 !      include 'common_copmat.inc'
 !      include 'tprcom.inc'
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C     READ  ALL C'S AND MATRIX BLOCKS FROM UNIT 27
 C
@@ -1849,8 +1849,8 @@ C
      &        c10,parity,s,fpp,cj,ci,pp,r,z,phv,rs,zs,rt,zt,rp,zp,bjac,
      &        sigbs,bjacs,gparp,gperp,sigmab,taub,parkur,parjp,curfac,
      &        gssl,gstl,gttl,fbjac,ftpp,fppp,cip,cjp,WP,WK,modelk)
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       USE tpr_param, ONLY: iunit_16, iunit_22, iunit_23, lscreen_trp
       implicit none
 C
@@ -1882,17 +1882,17 @@ C.. Formal Arguments
      &                          ,gparp,gperp,sigmab,taub,parkur,parjp
       real, dimension(lmnb,0:ni) :: fbjac
       real, dimension(lmns,lmns,ni) :: c7,c8,c10
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer I,LC,LR,mstab,m,n
       real CMN,ETAMAX,SI,T2DS,XIMAX
-C 
-C.. Intrinsic Functions .. 
+C
+C.. Intrinsic Functions ..
       intrinsic ABS, MAX, MERGE
 !      include 'tprcom.inc'
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
       if (MODELK.ne.1) then
       do I = 1,NI

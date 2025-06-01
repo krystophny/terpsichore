@@ -1,0 +1,9 @@
+# Files and directories to exclude from Git repository
+*~
+*.[oa]
+*.mod
+*/tpr_ap.x
+tests/QAS3_fx_cur_bench_n1/fort.*
+tests/QAS3_fx_cur_bench_n1/tpr16_dat_pvi
+tests/QAS3_fx_cur_bench_n1/tpr16_dat_wall
+tests/QAS3_fx_cur_bench_n1/QAS3_fx_cur_bench_n1.out
