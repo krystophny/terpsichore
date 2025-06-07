@@ -8,7 +8,7 @@ The SPC-EPFL TERPSICHORE code is an open source fixed-boundary equilibrium code 
 
 * [See `CONTRIBUTING.md`](CONTRIBUTING.md) for contributing
 
-* See [https://spc.epfl.ch/terpsichore](https://spc.epfl.ch/terpsichore) for additional information
+* See [https://spc.epfl.ch/codes/terpsichore](https://spc.epfl.ch/codes/terpsichore) for additional information
 
 * Results produced with the original or the modified versions of TERPSICHORE should
    appropriately reference the original publications:
