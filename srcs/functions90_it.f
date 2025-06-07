@@ -12,7 +12,8 @@
 ! See the License for the specific language governing permissions and
 ! limitations under the License.
 !----------------------------------------------------------------------
-!      MODULE FUNCTIONS
+
+!   MODULE FUNCTIONS
 !      CONTAINS
       function isamax (n,sx,incx)
 c  ******************************************************************

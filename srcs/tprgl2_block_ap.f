@@ -12,7 +12,8 @@
 ! See the License for the specific language governing permissions and
 ! limitations under the License.
 !----------------------------------------------------------------------
-!      BLOCK TPRGL2
+
+!   BLOCK TPRGL2
 !      CONTAINS
 C-----------------------------------------------------------------------
 C  29.03.88        LAST MODIFICATION 21.02.06     UHS: VMTOBO DATA D

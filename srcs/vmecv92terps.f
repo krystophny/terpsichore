@@ -12,7 +12,8 @@
 ! See the License for the specific language governing permissions and
 ! limitations under the License.
 !----------------------------------------------------------------------
-        PROGRAM VMECV92TERPS
+
+      PROGRAM VMECV92TERPS
 C
 !..  INTERPOLATES OUTPUT FROM VMEC UNIT=8 TO DIFFERENT RADIAL MESH SIZE
 !..  USING A SPLINE FIT AND PREPARES TERPSICHORE INPUT IN UNIT=18

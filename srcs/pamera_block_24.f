@@ -12,7 +12,8 @@
 ! See the License for the specific language governing permissions and
 ! limitations under the License.
 !----------------------------------------------------------------------
-!      BLOCK PAMERA90
+
+!   BLOCK PAMERA90
 !      CONTAINS
 C-----------------------------------------------------------------------
 C /19.02.89/ UHS        LAST MODIFIED /05.04.24/ UHS:  PAMERA0 DATA D

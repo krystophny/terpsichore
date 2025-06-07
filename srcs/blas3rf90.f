@@ -12,7 +12,8 @@
 ! See the License for the specific language governing permissions and
 ! limitations under the License.
 !----------------------------------------------------------------------
-!      MODULE BLAS3R
+
+!   MODULE BLAS3R
 !      CONTAINS
       subroutine xmxm(a,lda,b,ldb,c,ldc)
 C

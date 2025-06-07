@@ -12,7 +12,8 @@
 ! See the License for the specific language governing permissions and
 ! limitations under the License.
 !----------------------------------------------------------------------
-!      BLOCK TPRGL3_BLOCK_AP
+
+!   BLOCK TPRGL3_BLOCK_AP
 !      CONTAINS
 C-----------------------------------------------------------------------
 C  06.07.17        LAST MODIFICATION 31.08.23     UHS: PLAVAC DATA D

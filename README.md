@@ -1,3 +1,5 @@
+\# Copyright 2025 SPC-EPFL, Licensed under the Apache License, Version 2.0 (the ["License"](LICENSE))
+
 ## Installation and test
 
 ### To compile, simply:

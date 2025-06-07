@@ -12,7 +12,8 @@
 ! See the License for the specific language governing permissions and
 ! limitations under the License.
 !----------------------------------------------------------------------
-!      BLOCK TPRGL1
+
+!   BLOCK TPRGL1
 !      CONTAINS
 C-----------------------------------------------------------------------
 C  15.12.89        LAST MODIFICATION 01.02.94     UHS: cospol DATA D
