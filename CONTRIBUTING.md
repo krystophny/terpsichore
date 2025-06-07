@@ -18,15 +18,12 @@ To propose changes you will need at least `developer` access to the code reposit
 The `master` branch is protected and all code changes should pass through GitLab **merge requests**. If you are ready to propose a change, please proceed as follows:
 
 * Clone the repository
-* Create a new branch (most likely starting the latest version of `master`, make sure you local clone is up to date)
+* Create a new branch (most likely starting the latest version of `master`, make sure your local clone is up to date)
 * Commit your changes to the local repository as you work.
 * When you are ready to share the changes, push the branch to the [official repository](https://gitlab.epfl.ch/spc/public/terpsichore).
-* Open a [merge request]https://gitlab.epfl.ch/spc/public/terpsichore/-/merge_requests for the branch.
+* Open a [merge request](https://gitlab.epfl.ch/spc/public/terpsichore/-/merge_requests) for the branch.
 * Assign someone to review it (typically the code maintainer listed in `README.md`)
 
 ### Testing before pushing
 Before you push changes, it is recommended to run the tests locally. But it will be tested on gitlab.epfl.ch as well (see pipelines)
-To run the tests do:
-```
- <add test information here>
-```
+To run the tests [see `README.md`](README.md)
