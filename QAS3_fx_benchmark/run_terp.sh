@@ -14,5 +14,5 @@
 # limitations under the License.
 # ----------------------------------------------------------------------
 
-rm tpr16_dat_pvi tpr16_dat_wall
-./tpr_ap.x <  QAS3_fx_cur_bench_n1.data > f6_QAS3_fx_cur_bench_n1
+rm -f tpr16_dat_pvi tpr16_dat_wall
+../srcs/tpr_ap.x <  QAS3_fx_cur_bench_n1.data > f6_QAS3_fx_cur_bench_n1
