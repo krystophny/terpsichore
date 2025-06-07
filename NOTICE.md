@@ -4,7 +4,7 @@ The SPC-EPFL TERPSICHORE code is an open source fixed-boundary equilibrium code 
 
 * [see `README.md`](README.md) how to refer to the code and a short description
 
-* Describe your changes in [`README_tags`](README_tags)
+* Describe your changes in [`README_tags.md`](README_tags.md)
 
 * [See `CONTRIBUTING.md`](CONTRIBUTING.md) for contributing
 
