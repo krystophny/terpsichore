@@ -1,3 +1,18 @@
+! Copyright 2025 SPC-EPFL
+!
+! Licensed under the Apache License, Version 2.0 (the "License");
+! you may not use this file except in compliance with the License.
+! You may obtain a copy of the License at
+!
+!     http://www.apache.org/licenses/LICENSE-2.0
+!
+! Unless required by applicable law or agreed to in writing, software
+! distributed under the License is distributed on an "AS IS" BASIS,
+! WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+! See the License for the specific language governing permissions and
+! limitations under the License.
+!----------------------------------------------------------------------
+
 C--------0---------0---------0---------0---------0---------0---------0-C
 C /19.05.89/ UHS        LAST MODIFIED /15.07.04/ UHS:  TPRM    DATA    D
 C--------0---------0---------0---------0---------0---------0---------0-C
@@ -23,9 +38,9 @@ C /11.01.89/ UHS        LAST MODIFIED /15.07.04/ UHS:  MATERP1 DATA    D
 C-----------------------------------------------------------------------
 C
       program MATERP
-C 
+C
       USE tpr_param, ONLY: lscreen_trp, lrun_error
-C.. Implicits .. 
+C.. Implicits ..
       implicit none
 C
 C     MAIN PROGRAM FOR TERPSICHORE
@@ -76,7 +91,7 @@ C               lmeshv=2,3,4,... : quadratic, cubic, quartic towards pvi
 C               lmeshv=0 : exponential (not recommended).
 C      DSVAC  : VALUE OF THE RADIAL COORDINATE s AT CONDUCTING WALL
 C               MINUS 1.
-C      NOWALL : PRESCRIBED CONDUCTING WALL--DROZDOV FORMULA(nowall=1). 
+C      NOWALL : PRESCRIBED CONDUCTING WALL--DROZDOV FORMULA(nowall=1).
 C               CONDUCTING WALL SCALED FROM SHAPE OF PVI (nowall=-1)
 C               CONDUCTING WALL EXTRAPOLATED FROM PVI (nowall=0).
 C      NPWALL : NUMBER OF TOROIDAL FIELD PERIODS OF CONDUCTING WALL.
@@ -96,14 +111,14 @@ C-----------------------------------------------------------------------
 C
       integer :: i
       real :: tim(20)
-C.. External Calls .. 
+C.. External Calls ..
       external EQINVM, MTASKA, STABIN, mtaskb, second, veqrec,
      &         MTASKS_AP, TPRALLOC_A, TPRALLOC_B
 C
       do i=1,20
          tim(i) = 0.0
       end do
-C 
+C
 C-----------------------------------------------------------------------
 C
 C

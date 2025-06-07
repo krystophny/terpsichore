@@ -1,10 +1,25 @@
-!      MODULE FUNCTIONS
+! Copyright 2025 SPC-EPFL
+!
+! Licensed under the Apache License, Version 2.0 (the "License");
+! you may not use this file except in compliance with the License.
+! You may obtain a copy of the License at
+!
+!     http://www.apache.org/licenses/LICENSE-2.0
+!
+! Unless required by applicable law or agreed to in writing, software
+! distributed under the License is distributed on an "AS IS" BASIS,
+! WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+! See the License for the specific language governing permissions and
+! limitations under the License.
+!----------------------------------------------------------------------
+
+!   MODULE FUNCTIONS
 !      CONTAINS
       function isamax (n,sx,incx)
 c  ******************************************************************
 c
 c 1. function
-c  isamax returns the index of element absolute mumimum value 
+c  isamax returns the index of element absolute mumimum value
 c 2.  description
 c  n     ; in   : Number of elements to process in the vector to be searched
 c                  (n=vector length if incx=1;n=vector length/2 if incx=2;
@@ -60,18 +75,18 @@ c     ssum = sum(ary,dim)                                                   4
 C...Translated by  fopp     4.02E36 17:59:18  12/14/93
 C...Switches: -eadejlpuvx18 -dchimr07 -e1 -gi
       integer j1
-      integer   dim,d1,d2 
+      integer   dim,d1,d2
       real :: v1(dim),v2(dim)
       real*8 d3
       d3 = 0
 *VDIR NODEP
-      do j1 = 1, dim 
+      do j1 = 1, dim
          d3 = d3 + v1(1+(j1-1)*d1)*v2(1+(j1-1)*d2)
       end do
       sdot = d3
       return
       end function sdot
- 
+
       subroutine scopy(nn,x,incx,y,incy)
       real :: x(1),y(1)
       integer nn, incx, incy, i
@@ -96,7 +111,7 @@ C
       IF(n.LE.0)RETURN
       IF (sa .EQ. 0.0) RETURN
       IF(incx.NE.1.OR.incy.NE.1)THEN
-C   
+C
 C        CODE FOR UNEQUAL INCREMENTS OR EQUAL INCREMENTS
 C          NOT EQUAL TO 1
 C

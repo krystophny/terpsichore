@@ -1,4 +1,19 @@
-!      BLOCK TPRGL1
+! Copyright 2025 SPC-EPFL
+!
+! Licensed under the Apache License, Version 2.0 (the "License");
+! you may not use this file except in compliance with the License.
+! You may obtain a copy of the License at
+!
+!     http://www.apache.org/licenses/LICENSE-2.0
+!
+! Unless required by applicable law or agreed to in writing, software
+! distributed under the License is distributed on an "AS IS" BASIS,
+! WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+! See the License for the specific language governing permissions and
+! limitations under the License.
+!----------------------------------------------------------------------
+
+!   BLOCK TPRGL1
 !      CONTAINS
 C-----------------------------------------------------------------------
 C  15.12.89        LAST MODIFICATION 01.02.94     UHS: cospol DATA D
@@ -8,26 +23,26 @@ C
      &                  nsx,tor,pol,tsin,tcos,tsc)
 C
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer njk,lss,nper,nj,lmnv,lmap,mx(*),nx(*),msx(*),nsx(*)
       real tpi,dth,dph,tor(*),pol(*),tsin(njk,*),tcos(njk,*),tsc(lss,*)
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer JK,L,LS
-C 
-C.. External Calls .. 
+C
+C.. External Calls ..
       external ploteq
-C 
-C.. Intrinsic Functions .. 
+C
+C.. Intrinsic Functions ..
       intrinsic COS, MOD, SIN
-C 
+C
 C ... Executable Statements ...
-C 
-C     COMPUTES POLOIDAL AND TOROIDAL ANGLES AND TRIGONOMETRIC FUNCTIONS.    
+C
+C     COMPUTES POLOIDAL AND TOROIDAL ANGLES AND TRIGONOMETRIC FUNCTIONS.
 C
 C     WRITE(6,1005) NI,DS,TSI,TDS,TPONP
 C1005 FORMAT(/1X'LGIKVM: NI, DS, TSI, TDS, TPONP =',I3,1P4E12.4,/)
@@ -69,11 +84,11 @@ C
      &                  phvi,vjac,rv,zv,rvt,zvt,rvp,zvp,rvq,rvqt,sigmav,
      &                  tauv,parpv,perpv,gttv,gtpv,gppv,lmnb)
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer njk,lmnv,lmnb,ni,nj,nper
       integer, dimension(lmnv)   :: mx, nx
       real, dimension(lmnb,0:ni) :: fvjac
@@ -86,12 +101,12 @@ C.. Formal Arguments ..
 !     real, dimension(njk,ni)    :: tcos,tsin
       real, dimension(njk,lmnb)  :: tcos,tsin
       real                       :: tpi ,dph
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer I,JK,L
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C     COMPUTES R,Z,     LOWER METRIC ELEMENTS AND EQUILIBRIUM
 C                         FUNCTIONS IN VMEC/FIT COORDINATES
@@ -177,11 +192,11 @@ C
 C
 C
 C --- DIMENSIONING FOR INTEXT
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer lmnv,lmnb,njk,lss,lmnl,ni,nper,nprocs,llampr,mx(*),ml(*),
      &     nl(*),mmaxdf,nmaxdf,lsx(-mmaxdf:mmaxdf,-nmaxdf:nmaxdf,0:1)
 !     &        nl(*),lsx(-55:263,-42:42,0:1)
@@ -197,12 +212,12 @@ C.. Formal Arguments ..
       real, dimension(njk,0:ni) :: sigmav ,parpv
       real, dimension(ni)       :: parpav
       real pgtpv(*),al(lmnl,*),gla(3,*),dna(lmnl,2,*),dnb(lmnl,2,*)
-C 
-C.. External Calls .. 
+C
+C.. External Calls ..
       external intext, lamcal_trp, trgfun
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C     COMPUTE R/Z ON THE HALF INTEGER GRID.
 C
@@ -233,21 +248,21 @@ C-----------------------------------------------------------------------
 C
       subroutine INTEXT(ni,njk,lmnv,mx,fr,fz,frv,fzv,tcos,tsin,r,z)
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer lmnv,njk,ni,mx(*)
       real fr(lmnv,*),fz(lmnv,*),frv(lmnv,0:*),fzv(lmnv,0:*),
      &     tcos(njk,*),tsin(njk,*),r(njk,0:*),z(njk,0:*)
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer I,JK,l
       real fim,fip
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C     COMPUTE R/Z ON HALFGRID USING INTER/EXTRAPOLATED VALUES OF FR/Z
 C
@@ -288,23 +303,23 @@ C-----------------------------------------------------------------------
 C
       subroutine trgfun(njk,lmnl,ml,nl,pol,tor,tcos,tsin,tsss)
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer njk,lmnl,ml(*),nl(*)
       real pol(*),tor(*),tcos(njk,*),tsin(njk,*),tsss(njk,*)
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer JK,l
       real Tc
-C 
-C.. Intrinsic Functions .. 
+C
+C.. Intrinsic Functions ..
       intrinsic COS, sin
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C     COMPUTE TRIGFCT FOR LAMBDA
 C
@@ -332,11 +347,11 @@ C      common /lamcom/    PGPPV(njk ),PGTTV(njk ),PGTPV(njk )
 Cl1t      parameter (njkloc=4320)
 C      parameter (njkloc=2880)
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer lmnb,njk,lss,lmnl,ni,nper,nprocs,llampr,ml(*),nl(*),
      &     mmaxdf,nmaxdf,lsx(-mmaxdf:mmaxdf,-nmaxdf:nmaxdf,0:1)
 !     &        lsx(-55:263,-42:42,0:1)
@@ -352,16 +367,16 @@ C.. Formal Arguments ..
      &     vbsq(njk,0:*),tsc(lss,*),vlt(*),vlp(*),psivt(*),psivp(*),
      &     pgppv(*),pgttv(*),pgtpv(*),al(lmnl,*),gla(3,*),dna(lmnl,2,*),
      &     dnb(lmnl,2,*)
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer i,JK,L
       real :: dvol,FPPI,FTPI,RVQS,tsi,ZVS, sigovjac
-C 
-C.. External Calls .. 
+C
+C.. External Calls ..
       external LAMNEW
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C     COMPUTE VJAC ETC and geometrical factors ON HALFGRID
 C
@@ -466,12 +481,12 @@ C     VARIABLES: =THETA*FTP(S) -PHI* FPP(S) + LAM(U,V,S)
 C
 C-----------------------------------------------------------------------
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       USE tpr_param, ONLY: iunit_16
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer lmnb,njk,lss,lmnl,I,ni,nper,llampr,ml(*),nl(*),
      &        mmaxdf,nmaxdf,lsx(-mmaxdf:mmaxdf,-nmaxdf:nmaxdf,0:1)
 !     &        lsx(-55:263,-42:42,0:1)
@@ -479,16 +494,16 @@ C.. Formal Arguments ..
       real ftp(*),fpp(*),fvl(lmnb,*),fvli(lmnb,0:*),tcos(njk,*),
      &     tsin(njk,*),tsc(lss,*),pgttv(*),pgtpv(*),pgppv(*),al(lmnl,*),
      &     gla(3,*),dna(lmnl,2,*),dnb(lmnl,2,*)
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer jk,L,lc,ld,lp,lr,ls,MODE
       real DET,EPSMNV,FPP2,FTP2
-C 
-C.. External Calls .. 
+C
+C.. External Calls ..
       external XMINV
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C     COMPUTE GEOMETRICAL FACTORS
 C
@@ -617,15 +632,15 @@ C
 C     CALCULATE THE EQUILIBRIUM FORCE BALANCE IN VMEC COORDINATES.
 C     PRINT THESE AND OTHER FLUX SURFACE QUANTITIES.
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       USE tpr_param, ONLY: iunit_16, lscreen_trp
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer njk,nmin,nmax,ni,lmnb,ivac,mmaxdf,nmaxdf,mb(*),nb(*)
      &       ,lfrz(0:55,nmin:nmax),lmeshv
-     &       
+     &
 !     &        lfrz(0:36,nmin:nmax)
       real dsvac,s(0:*),vvp(*),ftp(*),fpp(*),civ(*),cjv(*),civp(*),
      &     cjvp(*),pth(*),pvpi(*),equiv(*),pvp(*),pol(*),tor(*),
@@ -634,16 +649,16 @@ C.. Formal Arguments ..
      &     vspvi(*),zspvi(*),rstpvi(*),vstpvi(*),zstpvi(*),rsppvi(*),
      &     vsppvi(*),zsppvi(*)
       real, dimension(ni) :: parpav ,parpvi
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer I,jk,l,m,n
       real EQUIN,FPPI,FTPI,tsi,VVPI
-C 
-C.. Intrinsic Functions .. 
+C
+C.. Intrinsic Functions ..
       intrinsic ABS, COS, MAX, REAL, SIN, exp
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C
       do I = 1,NI-1
@@ -733,7 +748,7 @@ C     INITIALISE R/Z/PHI EXPRESSIONS ON THE PLASMA-VACUUM INTERFACE.
         vsppvi(jk) = 0.
         zsppvi(jk) = 0.
       end do
-C 
+C
 C--EQUIDISTANT, QUADRATIC, CUBIC, ETC RADIAL MESH IN PSEUDO-VACUUM
 C--ACCUMULATED TOWARDS THE PVI ACCORDING TO THE VALUE OF lmeshv.
       do i = 1,ivac
@@ -748,4 +763,4 @@ C      if (i.ge.1)svach = 1. + dsvac *exp(1. - ivac / (i - 0.5))
       end if
       end subroutine vforce
 !
-!      END BLOCK TPRGL1 
+!      END BLOCK TPRGL1

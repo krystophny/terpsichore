@@ -1,4 +1,19 @@
-        PROGRAM VMECV92TERPS
+! Copyright 2025 SPC-EPFL
+!
+! Licensed under the Apache License, Version 2.0 (the "License");
+! you may not use this file except in compliance with the License.
+! You may obtain a copy of the License at
+!
+!     http://www.apache.org/licenses/LICENSE-2.0
+!
+! Unless required by applicable law or agreed to in writing, software
+! distributed under the License is distributed on an "AS IS" BASIS,
+! WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+! See the License for the specific language governing permissions and
+! limitations under the License.
+!----------------------------------------------------------------------
+
+      PROGRAM VMECV92TERPS
 C
 !..  INTERPOLATES OUTPUT FROM VMEC UNIT=8 TO DIFFERENT RADIAL MESH SIZE
 !..  USING A SPLINE FIT AND PREPARES TERPSICHORE INPUT IN UNIT=18
@@ -58,7 +73,7 @@ CPKM------------------------------------------------------------------
 !        read (8,*) pt1
         read (8,*) nfp, ns, mpol, ntor, mpnt, mpntf,  it2, it3, iasym
      &            ,it4, it5
-!        read (8,*) nfp, ns, mpol, ntor, mpnt, mpntf        
+!        read (8,*) nfp, ns, mpol, ntor, mpnt, mpntf
 !        read (8,*) it2, it3, iasym, it4, it5
         read (8,*) it1, it2, it3 , it4, it5, it1
 	        read (8,'(a)') mgrid_file
@@ -77,7 +92,7 @@ CPKM------------------------------------------------------------------
 !        NPERIODS = NFP
 CPKME-----------------------------------------------------------------
 !     DYNAMICALLY ALLOCATE ARRAYS
-      allocate (ixm(mpntf),ixn(mpntf) ,jxm(mpnt),jxn(mpnt), stat=ierr10) 
+      allocate (ixm(mpntf),ixn(mpntf) ,jxm(mpnt),jxn(mpnt), stat=ierr10)
       allocate (  RC(mpnt ,ns) , ZS(mpnt ,ns), stat=ierr1)
       allocate ( XRC(mpntf,ns), XZC(mpntf,ns), stat=ierr2)
       allocate ( XJC(mpntf,ns), BCC(mpntf,ns), stat=ierr3)
@@ -118,7 +133,7 @@ c
 !     &	        ,PBC(mn,j), PPC(mn,j), DNC(mn,j), PBPC(mn,j), PPPC(mn,j),
 !     &          SIGC(mn,j), TAUC(mn,j)
 !             WRITE(18,850)XM(mn), XN(mn) , XRC, XZC, XJC
-! TRANSFER THE AMPLITUDES OF R AND Z FROM THE COARSE TO THE FINE FOURIER SPECTRUM 
+! TRANSFER THE AMPLITUDES OF R AND Z FROM THE COARSE TO THE FINE FOURIER SPECTRUM
          if (mpntf .NE. mpnt) then
            DO 16 l=1,MPNT
               if (ixm(mn)==jxm(l) .and. ixn(mn)==jxn(l)) THEN
@@ -150,7 +165,7 @@ CPKM--------------------------------------------------------------------
             PBPC(mn,i)=0.0
             PPPC(mn,i)=0.0
             SIGC(mn,i)=0.0
-            TAUC(mn,i)=0.0            
+            TAUC(mn,i)=0.0
             if (xm==0.0 .and. xn==0.0) then
              DNC(mn,i)=aiota(i)
              PPC(mn,i)=rmu0*pres(i)

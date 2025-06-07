@@ -1,4 +1,19 @@
-!      BLOCK TPRGL3_BLOCK_AP
+! Copyright 2025 SPC-EPFL
+!
+! Licensed under the Apache License, Version 2.0 (the "License");
+! you may not use this file except in compliance with the License.
+! You may obtain a copy of the License at
+!
+!     http://www.apache.org/licenses/LICENSE-2.0
+!
+! Unless required by applicable law or agreed to in writing, software
+! distributed under the License is distributed on an "AS IS" BASIS,
+! WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+! See the License for the specific language governing permissions and
+! limitations under the License.
+!----------------------------------------------------------------------
+
+!   BLOCK TPRGL3_BLOCK_AP
 !      CONTAINS
 C-----------------------------------------------------------------------
 C  06.07.17        LAST MODIFICATION 31.08.23     UHS: PLAVAC DATA D
@@ -12,11 +27,11 @@ C
      &                  zsppvi,rwall,zwall,rtwall,ztwall,rpwall,zpwall)
 C
 C.. nowall = -2; CONDUCTING WALL MODEL PROPOSED BY A. TURNBULL
-C.. Implicits .. 
+C.. Implicits ..
       USE tpr_param, ONLY: iunit_16, iunit_19, lscreen_trp, lrun_error
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer :: njk,lmnb,ni,nk,nowall,ivac,nper
       integer, dimension (lmnb) :: mb,nb
       real :: dsvac,awall,wct,rmxpvi,rinpvi,rmxwal,rinwal, dtdp
@@ -29,8 +44,8 @@ C.. Formal Arguments ..
       real, dimension (njk,lmnb) :: tsin,tcos
       real, dimension (lmnb,0:ni) :: fri,fzi,fphvi
       real, dimension (lmnb,ni) :: fr,fz,fphv
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer jk,l,ln0,msign,lmnb1, ln1, k, j, NJ
       real rmnpri,tsie,tsif,vmnpri,walrat,zmnpri,r00,twopi,pi,dxwlmn
      &    ,DSW   ,DPH ,two,  torwal
@@ -42,9 +57,9 @@ C
 C.. Intrinsic Functions ..
       intrinsic merge, mod, abs, sqrt, atan, max, min, sin, cos
 C
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C     CALCULATE R/Z/PHI EXPRESSIONS ON THE PLASMA-VACUUM INTERFACE
 C     AND THEIR DERIVATIVES SUCH THAT THE GEOMETRY CONTINUES SMOOTHLY.
@@ -273,7 +288,7 @@ C--WALL SCALE FACTOR
 C-- Projection of normal direction at each point of PVI
 c-- Maximal and minimal distances of wall and PVI from major axis
         rinwal = r00
-        rmxwal = 0.        
+        rmxwal = 0.
         rmxpvi = 0.
         rinpvi = r00
         do jk=1,njk
@@ -363,7 +378,7 @@ C.... PRINT WALL FOURIER SPECTRUM FROM EXTENDED PVI OR GATO PVI
       end if
  212  format(3i6)
  213  format(i6,1p4e15.6)
-      end subroutine PLAVAC 
+      end subroutine PLAVAC
 C-----------------------------------------------------------------------
 C  14.03.90        LAST MODIFICATION 07.02.94     UHS: CONWAL DATA D
 C-----------------------------------------------------------------------
@@ -374,24 +389,24 @@ C
 C
 C--THE CONDUCTING WALL DESCRIPTION.
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer njk,mwall(*),nwall(*)
       real pol(*),tor(*),frwall(*),fzwall(*),rwall(*),zwall(*),
      &     rtwall(*),ztwall(*),rpwall(*),zpwall(*)
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer jk,l
       real coswal,sinwal
-C 
-C.. Intrinsic Functions .. 
+C
+C.. Intrinsic Functions ..
       intrinsic cos, sin
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C--A CONDUCTING WALL BASED ON VARIANT OF DROZDOV'S 3-D SURFACE.
 C
@@ -427,16 +442,16 @@ C
 Chelt      parameter (njkloc=2880)
 Cl1t     parameter (njkloc=4320)
 C--sh+000719>>>>>>>>>>
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       USE tpr_param, ONLY: iunit_16, lscreen_trp, lrun_error
       implicit none
-C 
-C.. Parameters .. 
+C
+C.. Parameters ..
       real huge
       parameter (huge = 1e300)
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer njk,ivac,ni,nowall,lmeshv
       real dsvac,pvac,qvac,dtdp,alpha,s(0:*),vp(*),ftp(*),fpp(*),tor(*),
      &     bjac(njk,0:*),gttl(njk,0:*),gtpl(njk,0:*),gppl(njk,0:*),
@@ -446,21 +461,21 @@ C.. Formal Arguments ..
      &     zstpvi(*),rsppvi(*),vsppvi(*),zsppvi(*),rwall(*),zwall(*),
      &     rtwall(*),ztwall(*),rpwall(*)
       real zpwall(*),rvac(*)
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer i,jk,nwalt
       real alphsq,bjacmx,dsvds,rkinv,rpvac,rsvac,rtvac,rvmin,svac0,
      &     svac1,svac2,svac3,svac4,svac5,svac6,svach,vpvac,vpwall,vsvac,
      &     vtvac,vtwall,vwall,xys,xyt,zpvac,zsvac,ztvac,zvac
-C 
-C 
-C.. Intrinsic Functions .. 
+C
+C
+C.. Intrinsic Functions ..
 !      real cvmgp
 !      intrinsic cvmgp
       intrinsic ABS, MAX, MIN, merge
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
       dsvds = 1.0
 C
@@ -532,7 +547,7 @@ C--sh-000719      bjacmx=-1.e999
 C--sh+000719>>>>>>>>>>
         rvmin = huge
         bjacmx = -huge
-C--sh+000719<<<<<<<<<<  
+C--sh+000719<<<<<<<<<<
         do jk = 1,njk
           bjacmx = MAX(bjacmx,bjac(jk,ni+i))
           rvmin = MIN(rvmin,rvac(jk))

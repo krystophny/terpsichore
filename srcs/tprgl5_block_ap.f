@@ -1,4 +1,19 @@
-!      BLOCK TPRGL5
+! Copyright 2025 SPC-EPFL
+!
+! Licensed under the Apache License, Version 2.0 (the "License");
+! you may not use this file except in compliance with the License.
+! You may obtain a copy of the License at
+!
+!     http://www.apache.org/licenses/LICENSE-2.0
+!
+! Unless required by applicable law or agreed to in writing, software
+! distributed under the License is distributed on an "AS IS" BASIS,
+! WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+! See the License for the specific language governing permissions and
+! limitations under the License.
+!----------------------------------------------------------------------
+
+!   BLOCK TPRGL5
 !      CONTAINS
 CDIRD LIST
 C----------------------------------------------------------------------C
@@ -43,12 +58,12 @@ C    ___________________________________________________________
 C
 C----------------------------------------------------------------------C
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       USE tpr_param, ONLY: iunit_16
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer lmns,ni,ivac,llhspr,ms(*),ns(*),igreen
       real s(0:*),ftp(*),fpp(*),ftpp(*),fppp(*),ci(*),cj(*),ql(*),
      &     c0(lmns,lmns,*),c1(lmns,lmns,*),c2(lmns,lmns,*),
@@ -57,14 +72,14 @@ C.. Formal Arguments ..
      &     b(lmns,lmns,0:*),c(lmns,lmns,*),d(lmns,lmns,*),
      &     e(lmns,lmns,*),f(lmns,lmns,*),g(lmns,lmns,*),h(lmns,lmns,*),
      &     bl(lmns,lmns,*),bu(lmns,lmns,*)
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer i,LC,LR,niv,npr,nprocs
       real CMN,DMN,dsvar,fppfpp,ftpfpp,ftpftp,GBTS,PMN,RMN,SI,SIIC,SIIR,
      &     SIIS,sim,sip,T1,T2,T2DS,T4,T5,TDSS,tdsvac,tdsvsq
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C      DIMENSION SG(192), SB(192)
 C      DIMENSION CT1(192),CT2(192),CT3(192),CT4(192),CT5(192)
@@ -205,7 +220,7 @@ C      SI = (I-.5) * DS
 C
             T1 = FPP(I)*CJ(I) - FTP(I)*CI(I)
             T2 = FPP(I)*FTPP(I) - FTP(I)*FPPP(I)
-            T4 = CJ(I)*FPPP(I) - CI(I)*FTPP(I) 
+            T4 = CJ(I)*FPPP(I) - CI(I)*FTPP(I)
             T5 = T1 / SI
             GBTS = TDSS * T1
 C
@@ -244,14 +259,14 @@ C
      &            SIIR *
      &            (+T2DS*CMN*C0(LC,LR,I) + (PMN *
      &             (RMN*C4(LC,LR,I) - T1*C5(LC,LR,I) - T2*C6(LC,LR,I))
-     &           + CMN * (C2(LC,LR,I) - RMN * C1(LC,LR,I) 
+     &           + CMN * (C2(LC,LR,I) - RMN * C1(LC,LR,I)
      &                      + (T4-QL(LR)*T5) * C0(LC,LR,I))) / T1)
 !
                 G(LR,LC,I) =
      &            SIIC *
      &            (+T2DS*DMN*C0(LC,LR,I) + (RMN *
      &             (PMN*C4(LR,LC,I) - T1*C5(LC,LR,I) - T2*C6(LC,LR,I))
-     &           + DMN * (C2(LC,LR,I) - PMN * C1(LR,LC,I) 
+     &           + DMN * (C2(LC,LR,I) - PMN * C1(LR,LC,I)
      &                      + (T4-QL(LC)*T5) * C0(LC,LR,I))) / T1)
 !
 C     WRITE (16,1003)SIIR * ( +T2DS * CMN * C0(LC,LR,I)),
@@ -305,7 +320,7 @@ C
 C      SI = (I-.5) * DS
             T1 = FPP(I)*CJ(I) - FTP(I)*CI(I)
             T2 = FPP(I)*FTPP(I) - FTP(I)*FPPP(I)
-            T4 = CJ(I)*FPPP(I) - CI(I)*FTPP(I) 
+            T4 = CJ(I)*FPPP(I) - CI(I)*FTPP(I)
             T5 = T1 / SI
             GBTS = TDSS * T1
 C
@@ -350,14 +365,14 @@ C
      &            SIIC *
      &            (-T2DS*DMN*C0(LC,LR,I) + (RMN *
      &             (PMN*C4(LR,LC,I) - T1*C5(LC,LR,I) - T2*C6(LC,LR,I))
-     &           + DMN * (C2(LC,LR,I) - PMN * C1(LR,LC,I) 
+     &           + DMN * (C2(LC,LR,I) - PMN * C1(LR,LC,I)
      &                      + (T4-QL(LC)*T5) * C0(LC,LR,I))) / T1)
 C
                 G(LC,LR,I) =
      &            SIIR *
      &            (+T2DS*CMN*C0(LC,LR,I) + (PMN *
      &             (RMN*C4(LC,LR,I) - T1*C5(LC,LR,I) - T2*C6(LC,LR,I))
-     &           + CMN * (C2(LC,LR,I) - RMN * C1(LC,LR,I) 
+     &           + CMN * (C2(LC,LR,I) - RMN * C1(LC,LR,I)
      &                      + (T4-QL(LR)*T5) * C0(LC,LR,I))) / T1)
 C
                 G(LR,LC,I) = E(LC,LR,I) + 2.*T2DS*SIIC*DMN*C0(LC,LR,I)
@@ -392,7 +407,7 @@ C
           end if
 C
           if (ivac.eq.0 .and. i.eq.ni .and. igreen.eq.0) then
-C     MATRIX ELEMENTS ON OUTERMOST FLUX SURFACE(fixed boundary case) 
+C     MATRIX ELEMENTS ON OUTERMOST FLUX SURFACE(fixed boundary case)
             do lc = 1,lmns
               do lr = 1,lmns
                 c(lc,lr,ni) = 0.
@@ -451,12 +466,12 @@ C     COMPUTE FOURIER INTEGRALS FOR LHS MATRIX ELEMENTS
 C     AND RHS MATRIX ELEMENTS WITH FULL KINETIC ENERGY
 C----------------------------------------------------------------------C
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       USE tpr_param, ONLY: iunit_16
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer njk,lssd,lssl,lmns,ni,ivac,lss,nper,llhspr,ms(*),ns(*),
      &       mmaxdf,nmaxdf,lsx(-mmaxdf:mmaxdf,-nmaxdf:nmaxdf,0:1),modelk
 !     &        lsx(-55:263,-42:42,0:1),modelk
@@ -476,18 +491,18 @@ C.. Formal Arguments ..
       real, dimension(lmns,lmns,ni) :: C10, C11
       real, dimension(:), allocatable :: A0, A1 , A2 , A3 , A4 , A5, A6,
      &                                   A7, A8 , A10, A11
-      
-C 
-C.. Local Scalars .. 
+
+C
+C.. Local Scalars ..
       integer I,jk,lc,ld,lmd,lmp,lp,lr,ndd,ndp,niv,npr,nprocs
       real PMN,RMN,SI,T0,T2,T3,T4,T8
       REAL :: SIGTAU ,PGRADT  ,GSPLM  ,SQGBSQ
-C 
-C.. Intrinsic Functions .. 
+C
+C.. Intrinsic Functions ..
       intrinsic ABS, MIN, mod
-C 
+C
 C ... Executable Statements ...
-C 
+C
  1000 format (/,'   FOURIN',i5,/)
 C
       allocate( A0(NJK), A1(NJK), A2(NJK), A3(NJK) , A4(NJK) ,A5(NJK) ,
@@ -504,9 +519,9 @@ C--sh-000831      lmns4 = 4*lmns
         if (i .gt. ni) then
 !
 !...IN PSEUDOPLASMA VACUUM DOMAIN
-C     
+C
 C     THE COEFFICIENTS IN THE PSEUDO-VACUUM
-C     
+C
 C     COMPUTE FOURIER INTEGRALS OVER NSTA EQUILIBRIUM PERIODS
 C
           do lr = 0,lss
@@ -677,7 +692,7 @@ C      SI = (I-.5) * DS
      &            (PGRADT + T8)  + SIGBS(JK,I) * PPHOTJ(JK,I)) / SQGBSQ
          A8(JK) = BJAC(JK,I) * BJAC(JK,I) * GSSL(JK,I)
          A10(JK) = BJAC(JK,I) * BJAC(JK,I) * A6(JK) / SQGBSQ
-         A11(JK)= - BJAC(JK,I) * BJAC(JK,I) * 
+         A11(JK)= - BJAC(JK,I) * BJAC(JK,I) *
      &            (CI(I) * GSTL(JK,I) + CJ(I) * GSPL(JK,I)) / SQGBSQ
 !     &            (CI(I) * GSTL(JK,I) + CJ(I) * GSPLM) / SQGBSQ
        END DO
@@ -694,11 +709,11 @@ C      SI = (I-.5) * DS
          A7(JK) = PP(I) * BJAC(JK,I) * BJACS(JK,I)
          A8(JK) = BJAC(JK,I) * BJAC(JK,I) * GSSL(JK,I)
          A10(JK) = BJAC(JK,I) * BJAC(JK,I) * A6(JK) / SQGBSQ
-         A11(JK)= - BJAC(JK,I) * BJAC(JK,I) * 
+         A11(JK)= - BJAC(JK,I) * BJAC(JK,I) *
      &            (CI(I) * GSTL(JK,I) + CJ(I) * GSPL(JK,I)) / SQGBSQ
 !     &            (CI(I) * GSTL(JK,I) + CJ(I) * GSPLM) / SQGBSQ
        END DO
-      END IF 
+      END IF
 C
 C     COMPUTE FOURIER INTEGRALS OVER NSTA EQUILIBRIUM PERIODS
 C
@@ -836,7 +851,7 @@ C
               PMN = MS(LC)*FPP(I) - NS(LC)*FTP(I)
 C
               C9(LC,LR,I) = C7(LC,LR,I) + T0 * C5(LC,LR,I)
-     &                     + T3 * C6(LC,LR,I) 
+     &                     + T3 * C6(LC,LR,I)
      &        + (T4-QL(LC)/SI)*(T4-QL(LR)/SI)*SQGBSQ * C0(LC,LR,I)
      &                     + (T4 - (QL(LC)+QL(LR))/SI) * C2(LC,LR,I)
      &                     + PMN * RMN * C3(LC,LR,I)
@@ -882,7 +897,7 @@ C
 C
 C----------------------------------------------------------------------C
 C     MODEL PHYSICAL KINETIC ENERGY ---  ONLY PARALLEL COMPONENT IGNORED
-C    
+C
 C----------------------------------------------------------------------C
 C
 C     THE BLOCK STRUCTURE OF THE RHS MATRIX
@@ -915,25 +930,25 @@ C    ___________________________________________________________
 C
 C----------------------------------------------------------------------C
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       USE tpr_param, ONLY: iunit_16
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer lmns,ni,ivac,lrhspr,igreen
       real, dimension(lmns,lmns,ni+ivac)   :: ba ,bc ,bd ,be ,bf ,bg ,bh
      &                                       ,bbl,bbu,c8 ,c10,c11
       real, dimension(lmns,lmns,0:ni+ivac) :: bb
-      real, dimension(0:ni+ivac)           :: s 
+      real, dimension(0:ni+ivac)           :: s
       real, dimension(lmns)           :: ql
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer i,LC,LR,niv,npr,nprocs
       real dsvar,SI,siic,siis,siir
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C--sh-000831      EPS1 = 1.   E-06
 C      UNITY = 1.
@@ -1049,7 +1064,7 @@ C
       if (LRHSPR .eq. 9) then
  1000   format (/'  RHSMAT1: BB,BA,BC,BD,BE,BF,BG,BH'/)
         write (iunit_16,1000)
-C--sh+000831<<<<<<<<<<                                        
+C--sh+000831<<<<<<<<<<
  1002   format (/)
 C      I = 0
 C      WRITE(16,1001)   BB(1,1,0),BB(1,2,0),BB(2,1,0),BB(2,2,0),I

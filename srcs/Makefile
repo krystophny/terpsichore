@@ -1,18 +1,28 @@
+# Copyright 2025 SPC-EPFL
 #
-#  Makefile 
-#  000725 by Stefan Haberhauer NEC-ESS 
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ----------------------------------------------------------------------
 
 # Suffixes rule
 .SUFFIXES :
-.SUFFIXES : .o .f 
+.SUFFIXES : .o .f
 
 # F90 compiler
 #F90 = sxf90
 F90=gfortran
 
 # options to invalidate environment variable for F90
-#CLEARFLAGS = -clear 
+#CLEARFLAGS = -clear
 CLEARFLAGS =
 
 # F90 user compile options
@@ -21,7 +31,7 @@ CLEARFLAGS =
 #FHOPT = -Chopt
 #FBASE = -P stack -f0 -eb \
 #        -Wf,-pvctl noassume loopcnt=100000 vr256 vwork=stack vworksz=4M noverrchk novlchk matmul
-#FFLAGS = ${FFLOAT} ${FBASE} 
+#FFLAGS = ${FFLOAT} ${FBASE}
 #FFLAGS = -w -r8 -i4 -O3 -xT
 #FFLAGS = -fdefault-real-8 -O3
 #FFLAGS = -fdefault-real-8 -O3 -fallow-argument-mismatch   #For MAC
@@ -66,7 +76,7 @@ OBJS = 	tpr_modules_ap.o \
         functions90_it.o \
 	blas3rf90.o
 
-${EXEC} : ${OBJS} 
+${EXEC} : ${OBJS}
 	${LD} ${CLEARFLAGS} -o ${EXEC} ${LDFLAGS} ${OBJS} ${LIBRARY}
 
 # General rule
@@ -79,7 +89,7 @@ tpr_modules_ap.o : tpr_modules_ap.f
 
 materp_ap.o : materp_ap.f
 	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
-# 
+#
 tprgl0_block_ap.o: tprgl0_block_ap.f tpr_modules_ap.o
 	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
 
@@ -92,7 +102,7 @@ tprgl2_block_ap.o: tprgl2_block_ap.f
 tprgl3.module_ap.o: tprgl3.module_ap.f
 	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
 
-tprgl5_block_ap.o: tprgl5_block_ap.f 
+tprgl5_block_ap.o: tprgl5_block_ap.f
 	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
 
 pamera_block_24.o: pamera_block_24.f

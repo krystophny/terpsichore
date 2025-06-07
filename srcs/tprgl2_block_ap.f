@@ -1,4 +1,19 @@
-!      BLOCK TPRGL2
+! Copyright 2025 SPC-EPFL
+!
+! Licensed under the Apache License, Version 2.0 (the "License");
+! you may not use this file except in compliance with the License.
+! You may obtain a copy of the License at
+!
+!     http://www.apache.org/licenses/LICENSE-2.0
+!
+! Unless required by applicable law or agreed to in writing, software
+! distributed under the License is distributed on an "AS IS" BASIS,
+! WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+! See the License for the specific language governing permissions and
+! limitations under the License.
+!----------------------------------------------------------------------
+
+!   BLOCK TPRGL2
 !      CONTAINS
 C-----------------------------------------------------------------------
 C  29.03.88        LAST MODIFICATION 21.02.06     UHS: VMTOBO DATA D
@@ -18,12 +33,12 @@ C              BY DIRECT INTEGRATION
 !     FGPARP, FGPERP ARE FOURIER AMPLITUDES OF JACOBIAN TIMES HOT PRESSURE
 !     RADIAL GRADIENTS.
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       USE tpr_param, ONLY: iunit_16, lscreen_trp
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer njk,lmnb,lmnb0,ni,nj,lmnl,nper,lvmtpr,mb(*),nb(*),ml(*),
      &        nl(*)
       real tpi,dtdp,dph,dth,fpp(*),ftp(*),cjv(*),civ(*),tsin(njk,*),
@@ -35,16 +50,16 @@ C.. Formal Arguments ..
      &     thv(*),vq(*),sqgbsq(*)
       real, dimension(njk,0:ni) :: sigmav ,parpv  ,perpv  ,tauv
       real, dimension(lmnb,ni)  :: fsigmb ,fgparp ,fgperp ,ftaub
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer I,J,JK,K,L,LB,LL,NBPFP
       real AT,cosat,FPPI,FTPI,TBZT,TWO
-C 
-C.. Intrinsic Functions .. 
+C
+C.. Intrinsic Functions ..
       intrinsic MOD, SIN, cos, MERGE
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C     if (i.eq.0) go to 300
 C     if (i.eq.1)WRITE( 6,1001)
@@ -249,27 +264,27 @@ C
 C
 C      INTERPOLATION TO INTEGER GRID FOR FRI, FZI AND FPHVI
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       USE tpr_param, ONLY: iunit_16, lscreen_trp
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer nmin,nmax,njk,lmnb,ni,mm,nper,lmetpr,mb(*),nb(*),
      &        lfrz(0:36,nmin:nmax)
       real rplmin,tsin(njk,*),tcos(njk,*),ri(njk,0:*),zi(njk,0:*),
      &     phvi(njk,0:*),fr(lmnb,*),fz(lmnb,*),fphv(lmnb,*),
      &     fri(lmnb,0:*),fzi(lmnb,0:*),fphvi(lmnb,0:*)
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer i,JK,l,m,n
       real FIM,FIP,frzpmx
-C 
-C.. Intrinsic Functions .. 
+C
+C.. Intrinsic Functions ..
       intrinsic MAX, abs
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
       do l = 1,lmnb
         do m = 0,mm
@@ -385,11 +400,11 @@ C
 C     COMPUTES METRIC ELEMENTS IN BOOZERS COORDINATES, TOGETHER
 C              WITH BJAC, ETC. (PRELIMINARY VERSION)
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer njk,lmnb,ni,mb(*),nb(*)
       real s(0:*),fpp(*),ftp(*),cjv(*),civ(*),tsin(njk,*),tcos(njk,*),
      &     r(njk,0:*),z(njk,0:*),phv(njk,*),rt(njk,*),zt(njk,*),
@@ -401,13 +416,13 @@ C.. Formal Arguments ..
      &     phvt(*)
       real, dimension(lmnb,ni)  :: fgparp ,fgperp ,fsigmb
       real, dimension(njk,ni)   ::  gparp , gperp ,sigmab
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer i,JK,L
       real PHVSJK,RSJK,TBRP,TBRT,TBZP,TBZT,tsi,ZSJK
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
 C     JACOBIAN AND METRIC ELEMENTS ON HALF GRID
 C
@@ -515,7 +530,7 @@ C     $ +zsjk * (   rsqth * phvp(jk) - rsqph * phvt(jk)))
 Cbound      if (i.ge.ni-2 .and. jk.le.nj)
 Cbound     $ write (16,1009)i,vjac(jk,i),r(jk,i),rsjk,zsjk,phvsjk,rt(jk,i)
 Cbound     $,zt(jk,i)
-C    
+C
 C     IF(I.LE.6.AND.JK.LE.13)WRITE(16,1002)
 C    $   I,JK,RSJK**2, RSQ(JK,I)*PHVSJK**2, ZSJK**2
 C1002 FORMAT(1X,'GSSL',2I3,1P3E15.6)
@@ -542,12 +557,12 @@ C-----------------------------------------------------------------------
 C     RECONSTRUCTION OF EQUILIBRIUM IN BC
 C-----------------------------------------------------------------------
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       USE tpr_param, ONLY: iunit_16, lscreen_trp
       implicit none
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer :: njk,nmin,nmax,lmnb,lmnb0,ni,mm,lcurrf,lvmtpr,lpress
       integer, dimension(0:36,nmin:nmax) :: lfrz
       real, dimension(ni)  :: ci   ,cj    ,cip    ,cjp    ,pp    ,wmag
@@ -569,24 +584,24 @@ C.. Formal Arguments ..
       real, dimension(ni,4)      :: glm
       real                       :: curfac,b0r0   ,rplmin ,djp   ,dtdp
       integer, dimension(lmnb)   :: mb    ,nb
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer I,JK,L,m,mboo,n
       real DIFJAC,dvol,EQUIN,FPPI,FTPI,PMN,T7,T8,tds,tsi,VPI,djpboo
-C 
-C.. External Calls .. 
+C
+C.. External Calls ..
       external mercie
-C 
-C.. Intrinsic Functions .. 
+C
+C.. Intrinsic Functions ..
       intrinsic ABS, MAX
-C 
+C
       data djpboo /1.0e-16/
 !
 C ... Executable Statements ...
-C 
+C
       djpboo = max(djp,djpboo)
 C
-C      
+C
       if (LCURRf .ne. 2) then
  2000   format (/'************** CI/J FROM BP/T *******************')
         write (iunit_16,2000)
@@ -647,7 +662,7 @@ C
      &'ACOBIANS'
      &)
 C
-C      write (6,1033) 
+C      write (6,1033)
       write (iunit_16,1033)
       do i = 1,ni
  1034   format (23x,1p1e13.6,5x,1p1e13.6)
@@ -808,7 +823,7 @@ Cbjac      FBJAC(L,I) = 2. * DTDP * FBJAC(L,I)
           FPHV(L,I) = 2. * DTDP * FPHV(L,I)
             FPHV(lmnb0,i) = 0.5 * FPHV(lmnb0,i)
          IF (LCURRF == 9)  FSIGBS(L,I) = 2. * DTDP * FSIGBS(L,I)
-            FSIGBS(lmnb0,i) = 0.           
+            FSIGBS(lmnb0,i) = 0.
 !          if (mb(l).eq.0 .and. nb(l).eq.0) then
 !            fphv(l,i) = 0.5 * fphv(l,i)
 !          end if
@@ -828,7 +843,7 @@ C
 C
 C..DETERMINATION OF THE FOURIER AMPLITUDES OF (sigma B_s) STORED IN
 C..fsigbs USING THE RADIAL FORCE BALANCE RELATION MAGNETIC DIFFERENTIAL EQN.
-         IF (LCURRF.NE.9) THEN 
+         IF (LCURRF.NE.9) THEN
           if (MB(L).ne.0 .or. NB(L).ne.0) then
             PMN         = MB(L) * FPP(I) - NB(L) * FTP(I)
             PMN = PMN / (PMN*PMN + DJPBOO * (PMN+FPP(I)) * (PMN+FPP(I)))
@@ -894,10 +909,10 @@ C
         end do
         IF (LCURRF == 9) THEN
           do JK = 1,NJK
-              PARJP(JK,I)=PARKUR(JK,I) / SIGMAB(JK,I)   
+              PARJP(JK,I)=PARKUR(JK,I) / SIGMAB(JK,I)
           end do
         END IF
-!         
+!
 C      WRITE (16,1004)
 C1004 FORMAT(/1X,'FBS(1...4),CJP,CIP'/)
 C      WRITE (16,1005) I,(FBS(L,I),L=1,4),CJP(I),CIP(I)
@@ -931,22 +946,22 @@ C     CALL RADPLO(NI, FPPP,' FPPP$',1,0)
 C     CALL RADPLO(NI,  FBS,'   VP$',1,0)
       end subroutine bophys
 C--------0---------0---------0---------0---------0---------0---------0-c
-C  03.09.90          LAST MODIFICATION 30.05.05       UHS: MERCIE DATA D   
+C  03.09.90          LAST MODIFICATION 30.05.05       UHS: MERCIE DATA D
 C--------0---------0---------0---------0---------0---------0---------0-c
       subroutine mercie(ni,njk,lmnb,dtdp,ftp,fpp,ftpp,fppp,ci,cj,
      &                  pp,cjp,cip,mb,nb,tsin,gssu,fbjac,bjac,bjacs,
      &                  parkur,parjp,sigmab,taub,sigbs,gparp,gperp,glm,
      &                  bgradg)
 C
-C 
-C.. Implicits .. 
+C
+C.. Implicits ..
       implicit none
-C 
-C.. Parameters .. 
+C
+C.. Parameters ..
       real tiny
       parameter (tiny = 1e-300)
-C 
-C.. Formal Arguments .. 
+C
+C.. Formal Arguments ..
       integer                   :: njk,ni,lmnb
       integer, dimension(lmnb)  :: mb    ,nb
       real                      :: dtdp
@@ -960,26 +975,26 @@ C.. Formal Arguments ..
       real, dimension(ni+1)     :: ftp   ,fpp   ,fppp  ,ftpp
       real, dimension(ni)       :: ci    ,cj    ,cjp   ,cip  ,pp
       real, dimension(ni,4)     :: glm
-C 
-C.. Local Scalars .. 
+C
+C.. Local Scalars ..
       integer i,jk,l
       real :: dper  ,dsca  ,dsec  ,hdsc,  hdsq  ,hq  ,
      &        dperni,dscani,dsecni,hdscni,hdsqni,hqni,
      &        t0    ,t1    ,t2    ,t3    ,
      &        sigtau   ,pgradt   ,sqgbsq ,pmn
-C 
-C.. Intrinsic Functions .. 
+C
+C.. Intrinsic Functions ..
       intrinsic abs, sqrt, merge
-C 
+C
 C ... Executable Statements ...
-C 
+C
 C
       do i = 1,ni
 C
 C..SURFACE QUANTITIES
         sqgbsq = fpp(i) * cj(i) - ftp(i) * ci(i)
         t0 = ftpp(i) - ftp(i)*fppp(i)/fpp(i)    ! q-prime x psi-prime
-        t1 = sqgbsq / (t0*t0)  
+        t1 = sqgbsq / (t0*t0)
         t2 = cj(i) * fppp(i) - ci(i) * ftpp(i)
         t3 = t2 + cjp(i) * fpp(i) - cip(i) * ftp(i)
 C
@@ -1053,7 +1068,7 @@ C--sh+000719>>>>>>>>>>
 !        end if
          hdsq  =merge(hdsq  ,tiny,abs(hdsq)>=tiny)
          hdsqni=merge(hdsqni,tiny,abs(hdsq)>=tiny)
-C--sh+000719<<<<<<<<<<  
+C--sh+000719<<<<<<<<<<
         hdsq   = 1. / hdsq
         hdsqni = 1. / hdsqni
         glm(i,2) = sqrt((dper*dper*hdsq+1.)*hdsq)
