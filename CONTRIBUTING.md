@@ -11,7 +11,7 @@ You are welcome to discuss possible code enhancements with other users and devel
 ## Proposing changes to the code
 **As per the license, we kindly ask that you do not fork the repository (e.g. place it on other publically available place like GitHub/GitLab.com). We would like to maintain 1 official repository**
 
-All contributions to TERPSICHORE MUST be Apache 2.0 licensed. A [contributor license agreement (CLA)](`CLA_TERPSICHORE.md`) MUST be signed for any contribution to be accepted
+All contributions to TERPSICHORE MUST be Apache 2.0 licensed. A [contributor license agreement (CLA)](CLA_TERPSICHORE.md) MUST be signed for any contribution to be accepted
 
 To propose changes you will need at least `developer` access to the code repository. Please contact the code maintainers (see `README.md`) to arrange this. (you can create an epfl guest account at https://guests.epfl.ch and then activate a gitlab account at https://gitlab.epfl.ch/ which will be used to give you developer rights)
 
