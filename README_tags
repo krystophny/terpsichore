@@ -17,4 +17,4 @@
 20250601: Adding license and related files, headers Apache 2.0 (2025) to all files
           git tag 1.1 -m"tag first Open source TERPSICHORE version, based on T. Cooper's version"; git push origin 1.1
 20250607: Add links in README.md
-          git tag 1.2 -m"Corrected links in README.md"; git push origin 1.1
+          git tag 1.2 -m"Corrected links in README.md"; git push origin 1.2
