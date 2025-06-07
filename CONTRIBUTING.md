@@ -1,3 +1,5 @@
+\# Copyright 2025 SPC-EPFL
+
 # Contributing to TERPSICHORE
 
 First of all thank you for contributing to the TERPSICHORE code!

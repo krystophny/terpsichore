@@ -1,6 +1,6 @@
 # Copyright 2025 SPC-EPFL
 
-The SPC-EPFL TERPSICHORE code is an open source fixed-boundary equilibrium code  [see `LICENSE`](license)
+The SPC-EPFL TERPSICHORE code is an open source fixed-boundary equilibrium code  [see `LICENSE`](LICENSE)
 
 * [see `README.md`](README.md) how to refer to the code and a short description
 
