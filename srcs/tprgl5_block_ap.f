@@ -455,18 +455,19 @@ C  MACHINE-READABLE PSEUDOPLASMA VACUUM COEFFICIENT DIAGNOSTIC
 C----------------------------------------------------------------------C
       subroutine VACDUMP(ni,ivac,lmns,s,ftp,fpp,ms,ns,c1,c2,c3,c4,c5,
      &                   c6)
+      use physeq, only: walf
       implicit none
       integer ni,ivac,lmns,ms(*),ns(*)
       integer, parameter :: iunit_24 = 24
       integer, parameter :: magic = int(z'47565031')
-      integer, parameter :: schema = 1
+      integer, parameter :: schema = 2
       real s(0:*),ftp(*),fpp(*)
       real c1(lmns,lmns,*),c2(lmns,lmns,*),c3(lmns,lmns,*),
      &     c4(lmns,lmns,*),c5(lmns,lmns,*),c6(lmns,lmns,*)
 
       if (ivac .le. 0) return
       write (iunit_24) magic,schema,ni,ivac,lmns
-      write (iunit_24) s(ni:ni+ivac),ftp(ni+1),fpp(ni+1)
+      write (iunit_24) s(ni:ni+ivac),ftp(ni+1),fpp(ni+1),walf
       write (iunit_24) ms(1:lmns),ns(1:lmns)
       write (iunit_24) c1(:,:,ni+1:ni+ivac),c2(:,:,ni+1:ni+ivac),
      &                 c3(:,:,ni+1:ni+ivac),c4(:,:,ni+1:ni+ivac),
