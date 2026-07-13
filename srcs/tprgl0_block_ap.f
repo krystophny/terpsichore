@@ -1599,7 +1599,7 @@ C.. Local Scalars ..
       integer i,lc,lr
 C
 C.. External Calls ..
-      external FOURIN, LHSMAT, RHSMAT
+      external FOURIN, LHSMAT, RHSMAT, VACDUMP
 !      include 'tprcom.inc'
 C
 C ... Executable Statements ...
@@ -1618,6 +1618,8 @@ C
       call LHSMAT(ni,ivac,lmns,llhspr,s,ftp,fpp,ftpp,fppp,ci,cj,ql,
      &            ms,ns,c0,c1,c2,c3,c4,c5,c6,c9,a,b,c,d,e,f,g,h,bl,bu,
      &            igreen)
+C
+      call VACDUMP(ni,ivac,lmns,s,ftp,fpp,ms,ns,c1,c2,c3,c4,c5,c6)
 C
       call RHSMAT(ni,ivac,lmns,lrhspr,s,ql,c8,c10,c11,ba,bb,bc,bd,be,
      &            bf,bg,bh,bbl,bbu,igreen)

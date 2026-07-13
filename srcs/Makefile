@@ -79,6 +79,8 @@ OBJS = 	tpr_modules_ap.o \
 ${EXEC} : ${OBJS}
 	${LD} ${CLEARFLAGS} -o ${EXEC} ${LDFLAGS} ${OBJS} ${LIBRARY}
 
+$(filter-out tpr_modules_ap.o,$(OBJS)): tpr_modules_ap.o
+
 # General rule
 .f.o :
 	${F90} ${CLEARFLAGS} -c ${FINL} ${FFLAGS} $<
@@ -102,7 +104,7 @@ tprgl2_block_ap.o: tprgl2_block_ap.f
 tprgl3.module_ap.o: tprgl3.module_ap.f
 	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
 
-tprgl5_block_ap.o: tprgl5_block_ap.f
+tprgl5_block_ap.o: tprgl5_block_ap.f tpr_modules_ap.o
 	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
 
 pamera_block_24.o: pamera_block_24.f
