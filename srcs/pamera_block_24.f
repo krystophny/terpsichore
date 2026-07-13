@@ -392,7 +392,7 @@ C
 C   EIGERA    MAIN PROGRAM. SETS TEST CASE
 C   PAMERA    ORGANIZES A * X = ALAM * B * X AND A * X = B
 C   SHIFT     EIGENVALUE SHIFT A - AL0 * B
-C   INITX0    INITIAL GUESS WITH RANDOM VECTOR
+C   INITX0    INITIAL GUESS WITH DETERMINISTIC VECTOR
 C   REDUCTY   BLOCK GAUSS ELIMINATION FOR Y
 C   REDYTM    Y-REDUCTION TOP-MIDDLE OF MATRIX A
 C   REDYBM    Y-REDUCTION BOTTOM-MIDDLE OF MATRIX A
@@ -837,25 +837,19 @@ C.. Local Scalars ..
       integer J,K
 C
 C.. Intrinsic Functions ..
-!      external RANDOM
-!      real RANDOM
-!      external random_number
-!..ITANIUM_L-BOX      intrinsic RANDOM
 C ... Executable Statements ...
 C
 C
       do K = 1,N+1
         do J = 1,M
-!          X(J,K) = RANDOM(0)
-          call random_number(X(J,K))
+          X(J,K) = real(mod(104729*J+13007*K,1048573))/1048573.
           XOLD(J,K) = X(J,K)
         end do
       end do
 C
       do K = 1,N
         do J = 1,MY
-!          Y(J,K) = RANDOM(0)
-          call random_number(Y(J,K))
+          Y(J,K) = real(mod(65537*J+8191*K,1048573))/1048573.
           YOLD(J,K) = Y(J,K)
         end do
       end do
