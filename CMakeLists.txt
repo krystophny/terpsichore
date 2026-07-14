@@ -1,0 +1,42 @@
+cmake_minimum_required(VERSION 3.20)
+project(terpsichore LANGUAGES Fortran)
+
+if(NOT CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
+  message(FATAL_ERROR "TERPSICHORE currently requires GNU Fortran")
+endif()
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
+add_executable(tpr_ap
+  srcs/tpr_modules_ap.f
+  srcs/materp_ap.f
+  srcs/tprgl0_block_ap.f
+  srcs/tprgl1_block_ap.f
+  srcs/tprgl2_block_ap.f
+  srcs/tprgl3_block_ap.f
+  srcs/tprgl5_block_ap.f
+  srcs/pamera_block_24.f
+  srcs/mtasks_ap.f
+  srcs/functions90_it.f
+  srcs/blas3rf90.f
+)
+target_compile_options(tpr_ap PRIVATE
+  -fdefault-real-8
+  -fallow-argument-mismatch
+  -fbacktrace
+  -fbounds-check
+)
+
+include(CTest)
+if(BUILD_TESTING)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  add_test(
+    NAME equilibrium_input
+    COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_equilibrium_input.py
+            $<TARGET_FILE:tpr_ap>
+  )
+  set_tests_properties(equilibrium_input PROPERTIES TIMEOUT 120)
+endif()

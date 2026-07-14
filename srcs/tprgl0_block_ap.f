@@ -419,6 +419,10 @@ C
         read (iunit_eq,40)
      &       VOLI, GAM, ENM1, alpha, MPNT, NRHO, MPOL, NTOR, NTOR0, MN0,
      &       NIT, IFSQ, KPRES
+        if (IFSQ .ne. 0 .and. IFSQ .ne. 1) then
+          write (6,*) 'TERPSICHORE INPUT ERROR: IFSQ must be 0 or 1'
+          error stop 1
+        end if
       end if
 !       WRITE (16,40)VOLI,GAM,ENM1,alpha  ,MPNT,NRHO,MPOL,
 !     &  NTOR,NTOR0,MN0,NIT,IFSQ,KPRES
@@ -608,9 +612,14 @@ C--sh-000831        LJ=(J-1)*MPNT
 C--sh-000831 50     FORMAT(1X,1P5E14.6,I3)
 C--sh-000831 51     FORMAT(1X,1P2E10.2,1P2E22.14)
  52         format (1x,1p5e22.14)
+ 54         format (1x,1p6e22.14)
  53         format (1x,1p4e22.14)
 ! 52         format (1x,1p5e14.6)
-            read (iunit_eq,52) XM, XN, XRC, XZC, GMN
+            if (IFSQ .eq. 1) then
+              read (iunit_eq,54) XM, XN, XRC, XZC, GMN, XLC
+            else
+              read (iunit_eq,52) XM, XN, XRC, XZC, GMN
+            end if
             read (iunit_eq,53) SMNC, TMNC, PBMNC, PPMNC
 C       IF ( J.LE.2.OR.J.GE.NRHO-2)
 C    $  WRITE(16,50)  XM, XN, XRC, XZC, GMN*VFVM, J
@@ -681,7 +690,7 @@ C
         do J = 1,NRHO
           do M = 0,MM
             do N = NMIN,NMAX
-              do L = 1,LMNV
+              do L = 1,LMNL
                 if (ML(L).eq.M .and. NL(L).eq.N*NPER) then
                   FVLI(L,J-1) = FLI(M,N,J)
                 end if
