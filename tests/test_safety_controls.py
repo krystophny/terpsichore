@@ -37,6 +37,42 @@ def replace_mmaxdf(deck, value):
     return "\n".join(lines) + "\n"
 
 
+def replace_stability_range(deck, minimum, maximum):
+    lines = deck.splitlines()
+    marker = next(index for index, line in enumerate(lines) if "MM  NMIN  NMAX" in line)
+    card = marker + 1
+    if (int(lines[card][29:35]), int(lines[card][35:41])) != (-14, 14):
+        raise ValueError("unexpected stability N range")
+    lines[card] = lines[card][:29] + f"{minimum:6d}{maximum:6d}" + lines[card][41:]
+    return "\n".join(lines) + "\n"
+
+
+def extend_stability_range(deck, minimum, maximum):
+    lines = replace_stability_range(deck, minimum, maximum).splitlines()
+    headers = [index for index, line in enumerate(lines) if line.startswith("C M=")]
+    if len(headers) < 2:
+        raise ValueError("stability table header not found")
+    first = headers[1] + 1
+    last = first
+    rows = {}
+    while last < len(lines) and not lines[last].startswith("C"):
+        line = lines[last]
+        if len(line) < 120:
+            raise ValueError("malformed stability table row")
+        toroidal = int(line[117:120])
+        rows[toroidal] = [int(line[5 + 2 * mode : 7 + 2 * mode]) for mode in range(56)]
+        last += 1
+
+    replacement = []
+    for toroidal in range(minimum, maximum + 1):
+        flags = rows.get(toroidal, [0] * 56)
+        replacement.append(
+            " " * 5 + "".join(f"{flag:2d}" for flag in flags) + f"{toroidal:3d}"
+        )
+    lines[first:last] = replacement
+    return "\n".join(lines) + "\n"
+
+
 def limit_equilibrium_modes(deck, maximum):
     lines = deck.splitlines()
     settings = (
@@ -95,6 +131,21 @@ def main():
     assert "NEV=     2 is unsupported" in nev.stdout
     assert "separate AL0 shifts" in nev.stdout
     assert "outside of expected range" not in nev.stdout
+
+    extended_deck = replace_nev(extend_stability_range(deck, -28, 42), 2)
+    extended = run(binary, extended_deck, equilibrium)
+    assert extended.returncode != 0
+    assert "LMNV 94 LMNL304 LMNB305" in extended.stdout
+    assert "Number of Modes in the Lambda Reconstruction Table:1752" in extended.stdout
+    assert "NEV=     2 is unsupported" in extended.stdout
+    assert "N ranges exceed" not in extended.stdout
+    assert "outside of expected range" not in extended.stdout
+
+    reversed_range = run(binary, replace_stability_range(deck, 5, -5), equilibrium)
+    assert reversed_range.returncode != 0
+    assert "TERPSICHORE INPUT ERROR: invalid N ranges:" in reversed_range.stdout
+    assert "-10     10      5     -5" in reversed_range.stdout
+    assert "outside of expected range" not in reversed_range.stdout
 
     lambda_bounds = run(binary, replace_mmaxdf(deck, 24), equilibrium)
     assert lambda_bounds.returncode != 0

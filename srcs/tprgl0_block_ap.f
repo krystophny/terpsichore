@@ -384,9 +384,8 @@ C      READ (5,1000) zdat(3)
         write (6,1093) NMIN, NMAX, NSMIN, NSMAX
         error stop 1
       end if
-      if (min(NMIN,NSMIN) .lt. -NMAXDF .or.
-     &    max(NMAX,NSMAX) .gt. NMAXDF) then
-        write (6,1094) NMIN, NMAX, NSMIN, NSMAX, NMAXDF
+      if (MMAXDF .lt. 0 .or. NMAXDF .lt. 0) then
+        write (6,1094) MMAXDF, NMAXDF
         error stop 1
       end if
  1091 format('TERPSICHORE INPUT ERROR: MM=',i6,
@@ -394,7 +393,7 @@ C      READ (5,1000) zdat(3)
  1092 format('TERPSICHORE INPUT ERROR: MMS=',i6,
      &' is outside the stability table range 0:55')
  1093 format('TERPSICHORE INPUT ERROR: invalid N ranges:',4i7)
- 1094 format('TERPSICHORE INPUT ERROR: N ranges exceed NMAXDF:',5i7)
+ 1094 format('TERPSICHORE INPUT ERROR: negative difference bounds:',2i7)
 C     INPUT FOR SOLOV'EV EQUILIBRIA
 C--sh-000831      QONAX  = 0.35
       if (INSOL .gt. 0) then
@@ -491,7 +490,9 @@ C
       IF (lscreen_trp) write (6,1002)
 C     LFRZ IS SHARED BY THE FIXED 37- AND 56-COLUMN INPUT TABLES.
 C     MMAXDF BOUNDS FOURIER DIFFERENCES AND MUST NOT SET THIS EXTENT.
-      allocate (lfrz(0:55,-NMAXDF:NMAXDF))
+C     RAW MODE LABELS CAN EXCEED THE SEPARATE LFX DIFFERENCE BOUNDS.
+      allocate (lfrz(0:55,min(-NMAXDF,NMIN,NSMIN):
+     &                       max( NMAXDF,NMAX,NSMAX)))
 C
       do N = NMIN,NMAX
 C
