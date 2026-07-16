@@ -97,8 +97,7 @@ C.. Formal Arguments ..
      &                              rv  ,zv   ,rvt   ,rvp  ,zvt  ,zvp  ,
      &                              rvq ,rvqt ,sigmav,tauv ,parpv,perpv,
      &                              gttv,gtpv ,gppv
-!     real, dimension(njk,ni)    :: tcos,tsin
-      real, dimension(njk,lmnb)  :: tcos,tsin
+      real, dimension(njk,*)     :: tcos,tsin
       real                       :: tpi ,dph
 C
 C.. Local Scalars ..

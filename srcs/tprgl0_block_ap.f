@@ -39,7 +39,8 @@ C
       use cwalls
 C
 C... FORMERLY Variables in Common Block /TRIGGS/ ...
-      allocate ( TCOS(NJK,LMNB),TSIN(NJK,LMNB),tsss(njk,lmnl),
+      allocate ( TCOS(NJK,max(LMNB,LMNV)),TSIN(NJK,max(LMNB,LMNV)),
+     &     tsss(njk,lmnl),
      &     POL(NJK),TOR(NJK),TSC(max(lssl,lssd),njk))
 C... In/Out Status of Common:
 C     For RV to RVQ: Maybe Read, Maybe Written
