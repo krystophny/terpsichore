@@ -27,14 +27,14 @@ CLEARFLAGS =
 # F90 user compile options
 #FFLOAT = -float0 -ew -sx4
 #FFLAGS = -w -r8 -i4 -O3 -xT
-FFLAGS ?= -O3 -fbacktrace
+FFLAGS = -O3 -fbacktrace -Warray-temporaries
 #float2 FFLOAT = -float2 -sx4
 # linker
 LD = ${F90}
 
 # link options
 #LDFLAGS = ${FFLAGS}
-LDFLAGS ?= ${FFLAGS}
+LDFLAGS = ${FFLAGS}
 
 # link library
 #LIBRARY = -leispack_64 -lblas_64
@@ -45,6 +45,8 @@ EXEC = vmecv92terps.x
 FSRCS = vmecv92terps.f90
 
 OBJS = 	vmecv92terps.o
+
+all: ${EXEC}
 
 ${EXEC} : ${OBJS}
 	${LD} ${CLEARFLAGS} -o ${EXEC} ${LDFLAGS} ${OBJS} ${LIBRARY}
