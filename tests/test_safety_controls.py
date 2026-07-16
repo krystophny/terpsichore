@@ -73,6 +73,28 @@ def extend_stability_range(deck, minimum, maximum):
     return "\n".join(lines) + "\n"
 
 
+def keep_one_highest_stability_mode(deck, poloidal, toroidal):
+    lines = deck.splitlines()
+    headers = [index for index, line in enumerate(lines) if line.startswith("C M=")]
+    if len(headers) < 2:
+        raise ValueError("stability table header not found")
+    index = headers[1] + 1
+    retained = 0
+    while index < len(lines) and not lines[index].startswith("C"):
+        line = lines[index]
+        row_n = int(line[117:120])
+        flags = [int(line[5 + 2 * mode : 7 + 2 * mode]) for mode in range(56)]
+        if flags[poloidal] != 0:
+            flags[poloidal] = int(row_n == toroidal)
+            retained += flags[poloidal]
+        lines[index] = " " * 5 + "".join(f"{flag:2d}" for flag in flags)
+        lines[index] += f"{row_n:3d}"
+        index += 1
+    if retained != 1:
+        raise ValueError("requested highest stability mode is not unique")
+    return "\n".join(lines) + "\n"
+
+
 def limit_equilibrium_modes(deck, maximum):
     lines = deck.splitlines()
     settings = (
@@ -146,6 +168,16 @@ def main():
     assert "TERPSICHORE INPUT ERROR: invalid N ranges:" in reversed_range.stdout
     assert "-10     10      5     -5" in reversed_range.stdout
     assert "outside of expected range" not in reversed_range.stdout
+
+    nonperiodic_sum_deck = replace_mmaxdf(deck, 19)
+    nonperiodic_sum_deck = limit_equilibrium_modes(nonperiodic_sum_deck, 4)
+    nonperiodic_sum_deck = keep_one_highest_stability_mode(
+        nonperiodic_sum_deck, 10, -8
+    )
+    nonperiodic_sum = run(binary, nonperiodic_sum_deck, equilibrium)
+    assert nonperiodic_sum.returncode != 0
+    assert "mxdif=    20  or nxdifr=    -5  out of range" in nonperiodic_sum.stdout
+    assert "outside of expected range" not in nonperiodic_sum.stdout
 
     lambda_bounds = run(binary, replace_mmaxdf(deck, 24), equilibrium)
     assert lambda_bounds.returncode != 0

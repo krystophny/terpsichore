@@ -1548,10 +1548,10 @@ C
         do lr = 1,lmns
           mxdif = ms(lc) - ms(lr)
           nxdif = ns(lc) - ns(lr)
+          nxdifr = nxdif / nper
+          if (mxdif.lt.-mmaxdf .or. mxdif.gt.mmaxdf .or.
+     &        nxdifr.lt.-nmaxdf .or. nxdifr.gt.nmaxdf) goto 1000
           if (mod(nxdif,nper) .eq. 0) then
-            nxdifr = nxdif / nper
-            if (mxdif.lt.-mmaxdf .or. mxdif.gt.mmaxdf .or.
-     &          nxdifr.lt.-nmaxdf .or. nxdifr.gt.nmaxdf) goto 1000
             if (lfx(mxdif,nxdifr) .le. 0) then
               lfx(mxdif,nxdifr) = 1
               lss = lss + 1
@@ -1566,10 +1566,10 @@ C
         do lr = 1,lmns
           mxdif = ms(lc) + ms(lr)
           nxdif = ns(lc) + ns(lr)
+          nxdifr = nxdif / nper
+          if (mxdif.lt.-mmaxdf .or. mxdif.gt.mmaxdf .or.
+     &        nxdifr.lt.-nmaxdf .or. nxdifr.gt.nmaxdf) goto 1000
           if (mod(nxdif,nper) .eq. 0) then
-            nxdifr = nxdif / nper
-            if (mxdif.lt.-mmaxdf .or. mxdif.gt.mmaxdf .or.
-     &          nxdifr.lt.-nmaxdf .or. nxdifr.gt.nmaxdf) goto 1000
             if (lfx(mxdif,nxdifr) .le. 0) then
               lfx(mxdif,nxdifr) = 1
               lss = lss + 1
