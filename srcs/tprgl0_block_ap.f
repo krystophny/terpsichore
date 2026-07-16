@@ -616,7 +616,7 @@ C... FORMERLY Variables in Common Block /RADFCT/ ...
 C
 C... FORMERLY Variables in Common Block /VMCFOU/ ...
       allocate (FRV(LMNV,0:NI),FZV(LMNV,0:NI) ,FVL(LMNB,NI),
-     &     FVLI(LMNB,0:NI) ,FVJAC(LMNB,0:NI)  ,FSIGMV(LMNV,0:NI),
+     &     FVLI(LMNB,0:NI) ,FVJAC(LMNV,0:NI)  ,FSIGMV(LMNV,0:NI),
      &     FTAUV(LMNV,0:NI),FPARPV(LMNV,0:NI) ,FPERPV(LMNV,0:NI))
 !
       M0 = 0

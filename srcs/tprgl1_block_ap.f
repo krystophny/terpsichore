@@ -91,9 +91,8 @@ C
 C.. Formal Arguments ..
       integer njk,lmnv,lmnb,ni,nj,nper
       integer, dimension(lmnv)   :: mx, nx
-      real, dimension(lmnb,0:ni) :: fvjac
-      real, dimension(lmnv,0:ni) :: frv ,fzv  ,fsigmv     ,ftauv,fparpv,
-     &                              fperpv
+      real, dimension(lmnv,0:ni) :: frv ,fzv  ,fvjac      ,fsigmv,ftauv,
+     &                              fparpv,fperpv
       real, dimension(njk,0:ni)  :: r   ,z    ,ri    ,zi   ,phvi ,vjac ,
      &                              rv  ,zv   ,rvt   ,rvp  ,zvt  ,zvp  ,
      &                              rvq ,rvqt ,sigmav,tauv ,parpv,perpv,
