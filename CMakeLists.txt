@@ -69,4 +69,11 @@ if(BUILD_TESTING)
             $<TARGET_FILE:vmecv92terps>
   )
   set_tests_properties(vmecv92terps_input PROPERTIES TIMEOUT 30)
+  add_test(
+    NAME geometric_current_reconstruction
+    COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_geometric_current.py
+            $<TARGET_FILE:tpr_ap>
+  )
+  set_tests_properties(geometric_current_reconstruction PROPERTIES TIMEOUT 120)
 endif()

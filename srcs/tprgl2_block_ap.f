@@ -870,6 +870,7 @@ C
         IF (LCURRF == 9) THEN      !INITIALISATION FOR GEOMETRIC CONSTRUCTION OF CURRENTS
         do JK = 1,NJK
           GSSU(JK,I) = T7*SIGMAB(JK,I)*GTTL(JK,I) - T8
+          SIGBS(JK,I) = 0.
           TAUB(JK,I) = 0.
           PPHOTJ(JK,I) = 0.
           PARKUR(JK,I) = 0.
@@ -891,6 +892,7 @@ C
             PMN         = MB(L) * FPP(I) - NB(L) * FTP(I)
         IF (LCURRF == 9) THEN      !GEOMETRIC CONSTRUCTION OF CURRENTS
           do JK = 1,NJK
+            SIGBS(JK,I) = SIGBS(JK,I) + FSIGBS(L,I)     * TSIN(JK,L)
             PPHOTJ(JK,I)= PPHOTJ(JK,I)- PMN * (FGPARP(L,I)-FGPERP(L,I))
      &                                                  * TSIN(JK,L)
             TAUB(JK,I)  = TAUB(JK,I)  + FTAUB(L,I)      * TCOS(JK,L)
