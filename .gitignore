@@ -4,6 +4,7 @@
 *.mod
 */tpr_ap.x
 /build/
+__pycache__/
 tests/QAS3_fx_cur_bench_n1/fort.*
 tests/QAS3_fx_cur_bench_n1/tpr16_dat_pvi
 tests/QAS3_fx_cur_bench_n1/tpr16_dat_wall

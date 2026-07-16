@@ -13,6 +13,25 @@ cd tests/QAS3_fx_cur_bench_n1/<br>
 ./run_QAS3_fx_cur_bench_n1.sh<br>
 *# It compares the output with expected values, only CPU time should be different*<br>
 
+### To convert VMEC text output
+
+The `vmecv92terps` target converts a stellarator-symmetric VMEC text `wout`
+file into the `fort.18` equilibrium read by TERPSICHORE and a companion BASPL
+file. It accepts both the VMEC 8 layout and the VMEC 9 layout with explicit
+`JS:` surface markers:
+
+```sh
+fo exec vmecv92terps wout_case.txt fort.18 fort.73
+```
+
+With no arguments, the converter retains the historical `fort.8` input and
+`fort.18`/`fort.73` output names. One or two output names may be omitted. Input
+and output paths must differ. Malformed headers, unsupported asymmetric
+equilibria, missing or duplicate Fourier modes, truncated input, allocation
+failures, and I/O failures terminate with a nonzero status and a diagnostic on
+standard error. The converter reads and validates the complete input before it
+creates either output file.
+
 ## License
 The code is open source with Apache 2.0 license, see [`License`](LICENSE)
 

@@ -29,6 +29,12 @@ target_compile_options(tpr_ap PRIVATE
   -fbounds-check
 )
 
+add_executable(vmecv92terps srcs/vmecv92terps.f90)
+target_compile_options(vmecv92terps PRIVATE
+  -fbacktrace
+  $<$<CONFIG:Debug>:-fcheck=all>
+)
+
 include(CTest)
 if(BUILD_TESTING)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
@@ -39,4 +45,11 @@ if(BUILD_TESTING)
             $<TARGET_FILE:tpr_ap>
   )
   set_tests_properties(equilibrium_input PROPERTIES TIMEOUT 120)
+  add_test(
+    NAME vmecv92terps_input
+    COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_vmecv92terps.py
+            $<TARGET_FILE:vmecv92terps>
+  )
+  set_tests_properties(vmecv92terps_input PROPERTIES TIMEOUT 30)
 endif()

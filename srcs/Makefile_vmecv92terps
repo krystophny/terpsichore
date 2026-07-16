@@ -15,11 +15,10 @@
 
 # Suffixes rule
 .SUFFIXES :
-.SUFFIXES : .o .f
+.SUFFIXES : .o .f .f90
 
 # F90 compiler
-#F90 = sxf90
-F90 = gfortran
+F90 ?= gfortran
 
 # options to invalidate environment variable for F90
 #CLEARFLAGS = -clear
@@ -28,14 +27,14 @@ CLEARFLAGS =
 # F90 user compile options
 #FFLOAT = -float0 -ew -sx4
 #FFLAGS = -w -r8 -i4 -O3 -xT
-FFLAGS = -fdefault-real-8 -O3
+FFLAGS ?= -O3 -fbacktrace
 #float2 FFLOAT = -float2 -sx4
 # linker
 LD = ${F90}
 
 # link options
 #LDFLAGS = ${FFLAGS}
-LDFLAGS = ${FFLAGS} -Wl,-framework -Wl,accelerate
+LDFLAGS ?= ${FFLAGS}
 
 # link library
 #LIBRARY = -leispack_64 -lblas_64
@@ -43,7 +42,7 @@ LDFLAGS = ${FFLAGS} -Wl,-framework -Wl,accelerate
 
 EXEC = vmecv92terps.x
 
-FSRCS = vmecv92terps.f
+FSRCS = vmecv92terps.f90
 
 OBJS = 	vmecv92terps.o
 
@@ -51,7 +50,7 @@ ${EXEC} : ${OBJS}
 	${LD} ${CLEARFLAGS} -o ${EXEC} ${LDFLAGS} ${OBJS} ${LIBRARY}
 #
 # General rule
-.f.o :
+.f90.o :
 	${F90} ${CLEARFLAGS} -c ${FINL} ${FFLAGS} $<
 
 # High optimization
