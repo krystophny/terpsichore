@@ -36,6 +36,29 @@ runs with distinct `AL0` shifts to obtain additional eigenvalues. Values above
 one are rejected because the legacy loop repeats the converged eigenpair
 without deflation.
 
+### Equilibrium file-mode safety fixes
+
+The `fix/geometric-current-reconstruction` branch contains four independent
+repairs for equilibrium reconstruction when the Fourier table in `fort.18` is
+larger than the retained stability table:
+
+1. geometric-current runs reconstruct pointwise `SIGBS` from the filtered
+   Fourier span used to construct `PARKUR`;
+2. `FVJAC` is sized and indexed by the equilibrium file-mode count `LMNV`;
+3. the `TCOS` and `TSIN` reconstruction workspaces use `LMNV`; and
+4. `INTEXT` interpolates file modes into local scalars instead of writing them
+   through the smaller retained-mode `FR` and `FZ` arrays.
+
+The QAS3 regression independently reconstructs `SIGBS` and requires a relative
+error below `5e-13`. The complete release, bounds-checking, and AddressSanitizer
+test configurations pass. A W7-X `MODELK=2`, `LCURRF=1`, `DELTAJP=0.04` control
+retains the same equilibrium primitives as commit `07d940a`: `FPP`, `FTP`,
+pressure slope, `BJAC`, `SIGBS`, `GPARP`, `GPERP`, `SIGMAB`, and `TAUB` are
+bitwise identical. The interpolated metric fields change by at most
+`2.2e-13` in relative L2 norm, and `PARKUR` and `PARJP` change by `1.6e-15`.
+These differences are the expected floating-point consequence of removing the
+out-of-bounds retained-mode workspace.
+
 ### To convert VMEC text output
 
 The `vmecv92terps` target converts a stellarator-symmetric VMEC text `wout`
