@@ -220,7 +220,7 @@ C
 C     COMPUTE R/Z ON THE HALF INTEGER GRID.
 C
 C      do 10 l = 1,lmnv
-      call intext(ni,njk,lmnv,mx,fr,fz,frv,fzv,tcos,tsin,r,z)
+      call intext(ni,njk,lmnv,mx,frv,fzv,tcos,tsin,r,z)
 C 10   continue
 C
 C     PREPARE COEFFICIENTS FOR LAMBDA CALCULATION.
@@ -244,7 +244,7 @@ C-----------------------------------------------------------------------
 C  31.05.88        LAST MODIFICATION 01.02.94     UHS: INTEXT DATA   D
 C-----------------------------------------------------------------------
 C
-      subroutine INTEXT(ni,njk,lmnv,mx,fr,fz,frv,fzv,tcos,tsin,r,z)
+      subroutine INTEXT(ni,njk,lmnv,mx,frv,fzv,tcos,tsin,r,z)
 C
 C
 C.. Implicits ..
@@ -252,12 +252,12 @@ C.. Implicits ..
 C
 C.. Formal Arguments ..
       integer lmnv,njk,ni,mx(*)
-      real fr(lmnv,*),fz(lmnv,*),frv(lmnv,0:*),fzv(lmnv,0:*),
-     &     tcos(njk,*),tsin(njk,*),r(njk,0:*),z(njk,0:*)
+      real frv(lmnv,0:*),fzv(lmnv,0:*),tcos(njk,*),tsin(njk,*),
+     &     r(njk,0:*),z(njk,0:*)
 C
 C.. Local Scalars ..
       integer I,JK,l
-      real fim,fip
+      real fim,fip,fr_half,fz_half
 C
 C ... Executable Statements ...
 C
@@ -267,29 +267,25 @@ C
 C     INTERPOLATE FOURIER AMPL.
 C
       do l = 1,lmnv
-        if (MX(L) .eq. 0) then
-          FR(L,1) = 0.5 * (FRV(L,1)+FRV(L,0))
-          FZ(L,1) = 0.5 * (FZV(L,1)+FZV(L,0))
-        else
-          fim = 0.5**(mx(l)/2.)
-          FR(L,1) = fim * FRV(L,1)
-          FZ(L,1) = fim * FZV(L,1)
-        end if
-C
-        do I = 2,NI
-C
-          fip = 0.5 * ((I-.5)/(I))**(MX(L)/2.)
-          fim = 0.5 * ((I-.5)/(I-1))**(MX(L)/2.)
-          FR(L,I) = fip*FRV(L,I) + fim*FRV(L,I-1)
-          FZ(L,I) = fip*FZV(L,I) + fim*FZV(L,I-1)
-        end do
-C
-C     REAL SPACE
-C
         do I = 1,NI
+          if (I .eq. 1) then
+            if (MX(L) .eq. 0) then
+              fr_half = 0.5 * (FRV(L,1)+FRV(L,0))
+              fz_half = 0.5 * (FZV(L,1)+FZV(L,0))
+            else
+              fim = 0.5**(mx(l)/2.)
+              fr_half = fim * FRV(L,1)
+              fz_half = fim * FZV(L,1)
+            end if
+          else
+            fip = 0.5 * ((I-.5)/(I))**(MX(L)/2.)
+            fim = 0.5 * ((I-.5)/(I-1))**(MX(L)/2.)
+            fr_half = fip*FRV(L,I) + fim*FRV(L,I-1)
+            fz_half = fip*FZV(L,I) + fim*FZV(L,I-1)
+          end if
           do JK = 1,NJK
-            R(JK,I) = R(JK,I) + TCOS(JK,L)*FR(L,I)
-            Z(JK,I) = Z(JK,I) + TSIN(JK,L)*FZ(L,I)
+            R(JK,I) = R(JK,I) + TCOS(JK,L)*fr_half
+            Z(JK,I) = Z(JK,I) + TSIN(JK,L)*fz_half
           end do
         end do
 C
