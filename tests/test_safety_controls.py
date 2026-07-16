@@ -27,6 +27,41 @@ def replace_mpinit(deck, value):
     return "\n".join(lines) + "\n"
 
 
+def replace_mmaxdf(deck, value):
+    lines = deck.splitlines()
+    marker = next(index for index, line in enumerate(lines) if "MMAXDF" in line)
+    card = marker + 1
+    if int(lines[card][35:42]) != 230:
+        raise ValueError("unexpected MMAXDF card")
+    lines[card] = lines[card][:35] + f"{value:7d}" + lines[card][42:]
+    return "\n".join(lines) + "\n"
+
+
+def limit_equilibrium_modes(deck, maximum):
+    lines = deck.splitlines()
+    settings = (
+        next(index for index, line in enumerate(lines) if "MM  NMIN  NMAX" in line) + 1
+    )
+    if int(lines[settings][5:11]) != 14:
+        raise ValueError("unexpected MM card")
+    lines[settings] = lines[settings][:5] + f"{maximum:6d}" + lines[settings][11:]
+    header = next(
+        index
+        for index, line in enumerate(lines)
+        if line.startswith("C M=") and "0 1 2 3 4 5 6" in line
+    )
+    index = header + 1
+    while not lines[index].startswith("C"):
+        line = lines[index]
+        flags = [int(line[5 + 2 * mode : 7 + 2 * mode]) for mode in range(37)]
+        toroidal = int(line[79:82])
+        flags[maximum + 1 :] = [0] * (36 - maximum)
+        lines[index] = " " * 5 + "".join(f"{flag:2d}" for flag in flags)
+        lines[index] += f"{toroidal:3d}"
+        index += 1
+    return "\n".join(lines) + "\n"
+
+
 def run(binary, deck, equilibrium):
     with tempfile.TemporaryDirectory() as temporary:
         work = pathlib.Path(temporary)
@@ -50,10 +85,21 @@ def main():
     deck = (fixture / "QAS3_fx_cur_bench_n1.data").read_text()
     equilibrium = (fixture / "fort.18").read_text()
 
-    nev = run(binary, replace_nev(deck, 2), equilibrium)
+    nev_deck = replace_nev(deck, 2)
+    nev_deck = replace_mmaxdf(nev_deck, 24)
+    nev_deck = limit_equilibrium_modes(nev_deck, 4)
+    nev = run(binary, nev_deck, equilibrium)
     assert nev.returncode != 0
+    assert "LMNV 94 LMNL 94 LMNB 95" in nev.stdout
+    assert "Number of Modes in the Lambda Reconstruction Table: 522" in nev.stdout
     assert "NEV=     2 is unsupported" in nev.stdout
     assert "separate AL0 shifts" in nev.stdout
+    assert "outside of expected range" not in nev.stdout
+
+    lambda_bounds = run(binary, replace_mmaxdf(deck, 24), equilibrium)
+    assert lambda_bounds.returncode != 0
+    assert "lambda mxdif=    25 or nxdif=   -20 out of range" in lambda_bounds.stdout
+    assert "outside of expected range" not in lambda_bounds.stdout
 
     bounds = run(binary, replace_mpinit(deck, 1000), equilibrium)
     assert bounds.returncode != 0

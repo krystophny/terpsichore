@@ -621,9 +621,9 @@ C-----------------------------------------------------------------------
 C  15.12.89        LAST MODIFICATION 29.04.24     UHS: vforce DATA D
 C-----------------------------------------------------------------------
 C
-      subroutine vforce(ni,njk,lmnb,nmin,nmax,ivac,mmaxdf,nmaxdf,lmeshv,
+      subroutine vforce(ni,njk,lmnb,nmin,nmax,ivac,lmeshv,
      &                  dsvac,s,vvp,ftp,fpp,civ,cjv,civp,cjvp,pth,pvpi,
-     &                  equiv,pvp,mb,nb,pol,tor,tcos,tsin,lfrz,rpvi,vpvi
+     &                  equiv,pvp,mb,nb,pol,tor,tcos,tsin,rpvi,vpvi
      &                 ,zpvi,rtpvi,vtpvi,ztpvi,rppvi,vppvi,zppvi,rspvi,
      &                  vspvi,zspvi,rstpvi,vstpvi,zstpvi,rsppvi,vsppvi,
      &                  zsppvi,parpvi,parpav)
@@ -634,13 +634,11 @@ C
 C
 C.. Implicits ..
       USE tpr_param, ONLY: iunit_16, lscreen_trp
+      use triggs, only: lfrz
       implicit none
 C
 C.. Formal Arguments ..
-      integer njk,nmin,nmax,ni,lmnb,ivac,mmaxdf,nmaxdf,mb(*),nb(*)
-     &       ,lfrz(0:55,nmin:nmax),lmeshv
-     &
-!     &        lfrz(0:36,nmin:nmax)
+      integer njk,nmin,nmax,ni,lmnb,ivac,mb(*),nb(*),lmeshv
       real dsvac,s(0:*),vvp(*),ftp(*),fpp(*),civ(*),cjv(*),civp(*),
      &     cjvp(*),pth(*),pvpi(*),equiv(*),pvp(*),pol(*),tor(*),
      &     tcos(njk,*),tsin(njk,*),rpvi(*),vpvi(*),zpvi(*),rtpvi(*),

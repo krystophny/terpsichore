@@ -372,6 +372,29 @@ C      READ (5,1000) zdat(3)
  1008 format (5x,8i6,//)
       read (iunit_in,1017)NJ, NK, IVAC, LSSL, LSSD, MMAXDF, NMAXDF
  1017 format (5x,5i6,2i7,/////)
+      if (MM .lt. 0 .or. MM .gt. 36) then
+        write (6,1091) MM
+        error stop 1
+      end if
+      if (MMS .lt. 0 .or. MMS .gt. 55) then
+        write (6,1092) MMS
+        error stop 1
+      end if
+      if (NMIN .gt. NMAX .or. NSMIN .gt. NSMAX) then
+        write (6,1093) NMIN, NMAX, NSMIN, NSMAX
+        error stop 1
+      end if
+      if (min(NMIN,NSMIN) .lt. -NMAXDF .or.
+     &    max(NMAX,NSMAX) .gt. NMAXDF) then
+        write (6,1094) NMIN, NMAX, NSMIN, NSMAX, NMAXDF
+        error stop 1
+      end if
+ 1091 format('TERPSICHORE INPUT ERROR: MM=',i6,
+     &' is outside the equilibrium table range 0:36')
+ 1092 format('TERPSICHORE INPUT ERROR: MMS=',i6,
+     &' is outside the stability table range 0:55')
+ 1093 format('TERPSICHORE INPUT ERROR: invalid N ranges:',4i7)
+ 1094 format('TERPSICHORE INPUT ERROR: N ranges exceed NMAXDF:',5i7)
 C     INPUT FOR SOLOV'EV EQUILIBRIA
 C--sh-000831      QONAX  = 0.35
       if (INSOL .gt. 0) then
@@ -466,7 +489,9 @@ C     IF (LFRZ(M,N) = 1, LMNB   = LMNB  +1, M/N(LMNB) = M/N
 C
       write (iunit_16,1002)
       IF (lscreen_trp) write (6,1002)
-      allocate (lfrz(0:MMAXDF/2,-NMAXDF:NMAXDF))
+C     LFRZ IS SHARED BY THE FIXED 37- AND 56-COLUMN INPUT TABLES.
+C     MMAXDF BOUNDS FOURIER DIFFERENCES AND MUST NOT SET THIS EXTENT.
+      allocate (lfrz(0:55,-NMAXDF:NMAXDF))
 C
       do N = NMIN,NMAX
 C
@@ -886,6 +911,12 @@ C     AUXILIARY TABLE OF MODES FOR LAMBDA CALCULATION
         do lr = 1,lmnl
           mxdif = ml(lc) - ml(lr)
           nxdif = (nl(lc)-nl(lr)) / nper
+          if (mxdif .lt. -MMAXDF .or. mxdif .gt. MMAXDF .or.
+     &        nxdif .lt. -NMAXDF .or. nxdif .gt. NMAXDF) then
+            write (6,1095) mxdif, nxdif
+            write (iunit_16,1095) mxdif, nxdif
+            error stop 1
+          end if
           if (lfx(mxdif,nxdif) .le. 0) then
             lfx(mxdif,nxdif) = 1
             lss = lss + 1
@@ -899,6 +930,12 @@ C     AUXILIARY TABLE OF MODES FOR LAMBDA CALCULATION
         do lr = 1,lmnl
           mxdif = ml(lc) + ml(lr)
           nxdif = (nl(lc)+nl(lr)) / nper
+          if (mxdif .lt. -MMAXDF .or. mxdif .gt. MMAXDF .or.
+     &        nxdif .lt. -NMAXDF .or. nxdif .gt. NMAXDF) then
+            write (6,1095) mxdif, nxdif
+            write (iunit_16,1095) mxdif, nxdif
+            error stop 1
+          end if
           if (lfx(mxdif,nxdif) .le. 0) then
             lfx(mxdif,nxdif) = 1
             lss = lss + 1
@@ -910,6 +947,7 @@ C     AUXILIARY TABLE OF MODES FOR LAMBDA CALCULATION
       end do
  1027 format (/,'Number of Modes in the Lambda Reconstruction Table:',i4
      &)
+ 1095 format('lambda mxdif=',i6,' or nxdif=',i6,' out of range')
 C
       IF (lscreen_trp)  write (6,1027) lss
       write (iunit_16,1027) lss
@@ -1116,9 +1154,9 @@ C-----------------------------------------------------------------------
 C
 C--------0---------0---------0---------0---------0---------0---------0-C
 C
-      call vforce(ni,njk,lmnb,nmin,nmax,ivac,mmaxdf,nmaxdf,lmeshv,dsvac,
+      call vforce(ni,njk,lmnb,nmin,nmax,ivac,lmeshv,dsvac,
      &            s,vvp,ftp,fpp,civ,cjv,civp,cjvp,pth,pvpi,equiv,pvp,mb,
-     &            nb,pol,tor,tcos,tsin,lfrz,rpvi,vpvi,zpvi,rtpvi,vtpvi,
+     &            nb,pol,tor,tcos,tsin,rpvi,vpvi,zpvi,rtpvi,vtpvi,
      &            ztpvi,rppvi,vppvi,zppvi,rspvi,vspvi,zspvi,rstpvi,
      &            vstpvi,zstpvi,rsppvi,vsppvi,zsppvi,parpvi,parpav)
       deallocate (CIVP, CJVP, EQUIV)
@@ -1241,7 +1279,7 @@ C     COMPUTE R/Z/PHI ON THE HALF INTEGER GRID.
 C
 C      do 20 l = 1,lmnb
       call extint(ni,njk,lmnb,mm,nmin,nmax,nper,lmetpr,
-     &  rplmin,mb,nb,lfrz,tsin,tcos,ri,zi,phvi,fr,fz,fphv,fri,fzi,fphvi)
+     &  rplmin,mb,nb,tsin,tcos,ri,zi,phvi,fr,fz,fphv,fri,fzi,fphvi)
 C 20   continue
 
 C
@@ -1322,7 +1360,7 @@ C
       call BOPHYS(ni,njk,lmnb,lmnb0,mm,nmin,nmax,lcurrf,
      &            lvmtpr,lpress,rplmin,djp,dtdp,s,ftp,fpp,ftpp,fppp,ci,
      &            cj,cip,cjp,pp,wmag,vp,cipi,cjpi,pvpi,pth,ppi,equi,civ,
-     &            cjv,vvp,mb,nb,tsin,tcos,lfrz,gttl,gtpl,gppl,gssu,gstl,
+     &            cjv,vvp,mb,nb,tsin,tcos,gttl,gtpl,gppl,gssu,gstl,
      &            gspl,bjac,bjacs,vjac,sigbs,bp,bt,bsq,fri,fbjac,fgparp,
      &            fsigbs,fphv,fbsq,glm,bgradg,gparp,parpav,parpvi,
      &            sigmab,taub,gperp,ftaub,fgperp,pphotj,fparjp,fpark,
@@ -1866,8 +1904,8 @@ C----------------------------------------------------------------------C
 C  08.08.88       LAST MODIFICATION 14.06.16        UHS:  PARVEC DATA A
 C----------------------------------------------------------------------C
 C
-      subroutine PARVEC(ni,nvi,lmns,nsta,mms,nsmin,nsmax,mmaxdf,nmaxdf,
-     &        mpinit,lfrz,ms,ns,lefcpl,nper,nj,nk,njk,lmnb,mb,nb,omega2,
+      subroutine PARVEC(ni,nvi,lmns,nsta,mms,nsmin,nsmax,mpinit,ms,ns,
+     &        lefcpl,nper,nj,nk,njk,lmnb,mb,nb,omega2,
      &        xplo,pth,aiota,wpsi,am,pvp,pvpi,ftp,ql,xi,eta,rmu,c7,c8,
      &        c10,parity,s,fpp,cj,ci,pp,r,z,phv,rs,zs,rt,zt,rp,zp,bjac,
      &        sigbs,bjacs,gparp,gperp,sigmab,taub,parkur,parjp,curfac,
@@ -1875,6 +1913,7 @@ C
 C
 C.. Implicits ..
       USE tpr_param, ONLY: iunit_16, iunit_22, iunit_23, lscreen_trp
+      use triggs, only: lfrz
       implicit none
 C
 C----------------------------------------------------------------------C
@@ -1884,13 +1923,9 @@ C----------------------------------------------------------------------C
 C
 C.. Formal Arguments
       integer :: ni,nvi,lmnb,lmns,nsta,mms,nsmin,nsmax,lefcpl,nper,nj,nk
-     &           ,njk, mmaxdf, nmaxdf, mpinit, modelk
+     &           ,njk, mpinit, modelk
       integer, dimension(lmnb) :: mb,nb
       integer, dimension(lmns) :: ms,ns
-!      integer, dimension(0:36,-36:36) :: lfrz
-!      integer, dimension(0:55,-42:42) :: lfrz
-      integer, dimension(0:55,-nmaxdf:nmaxdf) :: lfrz
-!     integer, dimension(0:mmaxdf/2,-nmaxdf:nmaxdf) :: lfrz
       real :: omega2,xplo,parity,WP,WK,curfac
       real, dimension(0:nvi) :: s
       real, dimension(nvi) :: wpsi

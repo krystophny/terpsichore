@@ -201,8 +201,8 @@ C     PARVEC: COMPUTES FOURIER AMPLITUDES OF THE COMPONENT OF THE
 C             DISPLACEMENT VECTOR PARALLEL TO B
 C
 C-----------------------------------------------------------------------
-       call PARVEC(ni,nvi,lmns,nsta,mms,nsmin,nsmax,mmaxdf,nmaxdf,mpinit
-     &       ,lfrz,ms,ns,lefcpl,nper,nj,nk,njk,lmnb,mb,nb,omega2,xplo,
+       call PARVEC(ni,nvi,lmns,nsta,mms,nsmin,nsmax,mpinit,ms,ns,lefcpl,
+     &       nper,nj,nk,njk,lmnb,mb,nb,omega2,xplo,
      &        pth,aiota,wpsi,am,pvp,pvpi,ftp,ql,xi,eta,rmu,c7,c8,c10,
      &        parity,s,fpp,cj,ci,pp,r,z,phv,rs,zs,rt,zt,rp,zp,bjac,
      &        sigbs,bjacs,gparp,gperp,sigmab,taub,parkur,parjp,curfac,
