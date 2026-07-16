@@ -35,7 +35,8 @@ CLEARFLAGS =
 #FFLAGS = -w -r8 -i4 -O3 -xT
 #FFLAGS = -fdefault-real-8 -O3
 #FFLAGS = -fdefault-real-8 -O3 -fallow-argument-mismatch   #For MAC
-FFLAGS = -fdefault-real-8 -O3 -fbacktrace -Wno-argument-mismatch -fbounds-check #T1E
+FFLAGS = -fdefault-real-8 -O3 -fbacktrace -Wno-argument-mismatch \
+	-fbounds-check -fopenmp -Warray-temporaries #T1E
 # linker
 LD = ${F90}
 

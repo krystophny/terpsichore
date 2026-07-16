@@ -142,14 +142,6 @@ C... FORMERLY Variables in Common Block /COMERC/ ...
       real, allocatable :: BGRADG(:)
       end module COMERC
 C
-      module COTSKA
-      use tpr_param
-C
-!
-C... FORMERLY Variables in Common Block /COTSKA/ ...
-      real, allocatable :: cna(:,:),cnb(:,:)
-      end module COTSKA
-C
       module EIGVEC
       use tpr_param
 C

@@ -183,7 +183,7 @@ C-----------------------------------------------------------------------
 C  17.11.89        LAST MODIFICATION 15.06.16     UHS: mtaskl DATA   D
 C-----------------------------------------------------------------------
 C
-      subroutine mtaskl(ni,njk,lmnv,lmnl,lss,nper,nprocs,mmaxdf,nmaxdf,
+      subroutine mtaskl(ni,njk,lmnv,lmnl,lss,nper,mmaxdf,nmaxdf,
      &                  llampr,dtdp,s,ftp,fpp,civ,cjv,vvp,wmagv,mx,ml,nl
      &                 ,pol,tor,fr,fz,frv,fzv,fvl,fvli,tcos,tsin,tsss,r,
      &                  z,zv,zvt,rvq,rvqt,vjac,vl,gttv,gtpv,gppv,vbp,vbt
@@ -197,7 +197,7 @@ C.. Implicits ..
       implicit none
 C
 C.. Formal Arguments ..
-      integer lmnv,lmnb,njk,lss,lmnl,ni,nper,nprocs,llampr,mx(*),ml(*),
+      integer lmnv,lmnb,njk,lss,lmnl,ni,nper,llampr,mx(*),ml(*),
      &     nl(*),mmaxdf,nmaxdf,lsx(-mmaxdf:mmaxdf,-nmaxdf:nmaxdf,0:1)
 !     &        nl(*),lsx(-55:263,-42:42,0:1)
 !     &        nl(*),lsx(-36:72,-42:42,0:1)
@@ -236,7 +236,7 @@ C
 C      do 30 i = 1,ni
 C 30   continue
 C
-      call lamcal_trp(ni,njk,lmnl,lss,nper,nprocs,mmaxdf,nmaxdf,llampr,
+      call lamcal_trp(ni,njk,lmnl,lss,nper,mmaxdf,nmaxdf,llampr,
      &            dtdp,s,ftp,fpp,civ,cjv,vvp,wmagv,ml,nl,fvl,fvli,tcos,
      &            tsin,tsss,zv,zvt,rvq,rvqt,vjac,vl,gttv,gtpv,gppv,vbp,
      &            vbt,vbsq,tsc,lsx,lmnb,vlt,vlp,psivt,psivp,sigmav,
@@ -336,7 +336,7 @@ C-----------------------------------------------------------------------
 C  17.11.89        LAST MODIFICATION 11.04.24     UHS: lamcal DATA   D
 C-----------------------------------------------------------------------
 C
-      subroutine lamcal_trp(ni,njk,lmnl,lss,nper,nprocs,mmaxdf,nmaxdf,
+      subroutine lamcal_trp(ni,njk,lmnl,lss,nper,mmaxdf,nmaxdf,
      &                  llampr,dtdp,s,ftp,fpp,civ,cjv,vvp,wmagv,ml,nl,
      &                  fvl,fvli,tcos,tsin,tsss,zv,zvt,rvq,rvqt,vjac,vl,
      &                  gttv,gtpv,gppv,vbp,vbt,vbsq,tsc,lsx,lmnb,vlt,
@@ -352,7 +352,7 @@ C.. Implicits ..
       implicit none
 C
 C.. Formal Arguments ..
-      integer lmnb,njk,lss,lmnl,ni,nper,nprocs,llampr,ml(*),nl(*),
+      integer lmnb,njk,lss,lmnl,ni,nper,llampr,ml(*),nl(*),
      &     mmaxdf,nmaxdf,lsx(-mmaxdf:mmaxdf,-nmaxdf:nmaxdf,0:1)
 !     &        lsx(-55:263,-42:42,0:1)
 !     &        lsx(-36:72,-42:42,0:1)
@@ -381,7 +381,6 @@ C
 C     COMPUTE VJAC ETC and geometrical factors ON HALFGRID
 C
 Cpara      DO 200 I = NI,1,-1
-Cpara      DO 300 I = npr,NI,nprocs
       do i = 1,ni
 C
         tsi = 1. / (s(i)-s(i-1))

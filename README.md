@@ -13,6 +13,29 @@ cd tests/QAS3_fx_cur_bench_n1/<br>
 ./run_QAS3_fx_cur_bench_n1.sh<br>
 *# It compares the output with expected values, only CPU time should be different*<br>
 
+The CMake build enables OpenMP for the independent radial matrix-assembly
+loops. TERPSICHORE uses the OpenMP runtime's default available-thread limit,
+capped by the number of radial iterations; no thread-count environment
+variable is required. Diagnostic matrix-print modes and the legacy Green's
+function path remain serial because their writes are not independent.
+The historical `NPROCS` deck field is retained for input compatibility but is
+not a thread-count control.
+
+For a byte-level serial/OpenMP comparison of the QAS3 benchmark:
+
+```sh
+cmake -S . -B build-serial -DTERPSICHORE_ENABLE_OPENMP=OFF
+cmake -S . -B build-openmp -DTERPSICHORE_ENABLE_OPENMP=ON
+cmake --build build-serial --parallel
+cmake --build build-openmp --parallel
+python tests/compare_openmp_serial.py build-serial/tpr_ap build-openmp/tpr_ap
+```
+
+`NEV=1` is the only supported eigensolver count. Use separate reproducible
+runs with distinct `AL0` shifts to obtain additional eigenvalues. Values above
+one are rejected because the legacy loop repeats the converged eigenpair
+without deflation.
+
 ### To convert VMEC text output
 
 The `vmecv92terps` target converts a stellarator-symmetric VMEC text `wout`

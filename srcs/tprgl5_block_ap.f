@@ -61,6 +61,7 @@ C
 C
 C.. Implicits ..
       USE tpr_param, ONLY: iunit_16
+      use omp_lib, only: omp_get_max_threads
       implicit none
 C
 C.. Formal Arguments ..
@@ -74,7 +75,7 @@ C.. Formal Arguments ..
      &     bl(lmns,lmns,*),bu(lmns,lmns,*)
 C
 C.. Local Scalars ..
-      integer i,LC,LR,niv,npr,nprocs
+      integer i,LC,LR,niv
       real CMN,DMN,dsvar,fppfpp,ftpfpp,ftpftp,GBTS,PMN,RMN,SI,SIIC,SIIR,
      &     SIIS,sim,sip,T1,T2,T2DS,T4,T5,TDSS,tdsvac,tdsvsq
 C
@@ -85,10 +86,13 @@ C      DIMENSION SG(192), SB(192)
 C      DIMENSION CT1(192),CT2(192),CT3(192),CT4(192),CT5(192)
 C      DIMENSION CT6(192),CT7(192),CT8(192),CT9(192),CT0(192)
 C
-      npr = 1
-      nprocs = 1
       niv = ni + ivac
-      do i = npr,niv,nprocs
+!$omp parallel do if (llhspr .ne. 9) default(shared)
+!$omp& num_threads(min(niv,omp_get_max_threads()))
+!$omp& private(i,lc,lr,cmn,dmn,dsvar,fppfpp,ftpfpp,ftpftp,
+!$omp&         gbts,pmn,rmn,si,siic,siir,siis,sim,sip,t1,t2,
+!$omp&         t2ds,t4,t5,tdss,tdsvac,tdsvsq) schedule(static)
+      do i = 1,niv
         T2DS = 2.0 / (s(i)-s(i-1))
         TDSS = T2DS * T2DS
         SI = 0.5 * (s(i)+s(i-1))
@@ -449,6 +453,7 @@ C
           end if
         end if
       end do
+!$omp end parallel do
       end subroutine lhsmat
 C----------------------------------------------------------------------C
 C  MACHINE-READABLE PSEUDOPLASMA VACUUM COEFFICIENT DIAGNOSTIC
@@ -482,7 +487,7 @@ C
      &                 ,ci,cj,cip,cjp,pp,ql,ms,ns,lsx,bjac,bjacs,gssu,
      &                  sigbs,gparp,gperp,sigmab,taub,pphotj,parjp,
      &                parkur,gssl,gstl,gspl,gttl,gtpl,gppl,tss,tsc,C0,C1
-     &                 ,C2,C3,C4,C5,C6,C7,c8,c9,c10,c11,cna,cnb,modelk)
+     &                 ,C2,C3,C4,C5,C6,C7,c8,c9,c10,c11,modelk)
 C
 C----------------------------------------------------------------------C
 C     COMPUTE FOURIER INTEGRALS FOR LHS MATRIX ELEMENTS
@@ -492,6 +497,7 @@ C
 C
 C.. Implicits ..
       USE tpr_param, ONLY: iunit_16
+      use omp_lib, only: omp_get_max_threads
       implicit none
 C
 C.. Formal Arguments ..
@@ -507,17 +513,18 @@ C.. Formal Arguments ..
      &     c0(lmns,lmns,*),c1(lmns,lmns,*),c2(lmns,lmns,*),
      &     c3(lmns,lmns,*),c4(lmns,lmns,*),c5(lmns,lmns,*),
      &     c6(lmns,lmns,*),c7(lmns,lmns,*),c8(lmns,lmns,*),
-     &     c9(lmns,lmns,*),cna(6,0:*),cnb(6,0:*)
+     &     c9(lmns,lmns,*)
 !      real, dimension(NJK) :: A0  ,A1  ,A2  ,A3  ,A4  ,A5  ,A6  ,A7
       real, dimension(NJK,NI) :: GPARP ,GPERP ,SIGMAB ,TAUB ,PPHOTJ ,
      &                           PARJP ,PARKUR
       real, dimension(lmns,lmns,ni) :: C10, C11
       real, dimension(:), allocatable :: A0, A1 , A2 , A3 , A4 , A5, A6,
      &                                   A7, A8 , A10, A11
+      real, dimension(:,:), allocatable :: CNA, CNB
 
 C
 C.. Local Scalars ..
-      integer I,jk,lc,ld,lmd,lmp,lp,lr,ndd,ndp,niv,npr,nprocs
+      integer I,jk,lc,ld,lmd,lmp,lp,lr,ndd,ndp,niv
       real PMN,RMN,SI,T0,T2,T3,T4,T8
       REAL :: SIGTAU ,PGRADT  ,GSPLM  ,SQGBSQ
 C
@@ -528,15 +535,20 @@ C ... Executable Statements ...
 C
  1000 format (/,'   FOURIN',i5,/)
 C
-      allocate( A0(NJK), A1(NJK), A2(NJK), A3(NJK) , A4(NJK) ,A5(NJK) ,
-     &          A6(NJK), A7(NJK), A8(NJK), A10(NJK), A11(NJK))
 !      allocate( C11(LMNS,LMNS,NI))
       write (iunit_16,1000) LMNS
 C
-      npr = 1
-      nprocs = 1
       niv = ni + ivac
-      do I = NPR,NIV,NPROCS
+!$omp parallel if (llhspr .ne. 9) default(shared)
+!$omp& num_threads(min(niv,omp_get_max_threads()))
+!$omp& private(i,jk,lc,ld,lmd,lmp,lp,lr,ndd,ndp,pmn,rmn,si,
+!$omp&         t0,t2,t3,t4,t8,sigtau,pgradt,gsplm,sqgbsq,
+!$omp&         a0,a1,a2,a3,a4,a5,a6,a7,a8,a10,a11,cna,cnb)
+      allocate(A0(NJK), A1(NJK), A2(NJK), A3(NJK), A4(NJK), A5(NJK),
+     &         A6(NJK), A7(NJK), A8(NJK), A10(NJK), A11(NJK),
+     &         CNA(6,0:LSS), CNB(6,0:LSS))
+!$omp do schedule(static)
+      do I = 1,NIV
 C
 C--sh-000831      lmns4 = 4*lmns
         if (i .gt. ni) then
@@ -909,7 +921,10 @@ C
           end if
         end if
       end do
-      deallocate (A0, A1, A2, A3, A4, A5, A6, A7, A8,  A10,  A11)
+!$omp end do
+      deallocate(A0, A1, A2, A3, A4, A5, A6, A7, A8, A10, A11,
+     &           CNA, CNB)
+!$omp end parallel
       end subroutine fourin
 C----------------------------------------------------------------------C
 C  08.09.88          LAST MODIFICATION 03.02.21   UHS: RHSMAT1 DATA D
@@ -956,6 +971,7 @@ C
 C
 C.. Implicits ..
       USE tpr_param, ONLY: iunit_16
+      use omp_lib, only: omp_get_max_threads
       implicit none
 C
 C.. Formal Arguments ..
@@ -967,7 +983,7 @@ C.. Formal Arguments ..
       real, dimension(lmns)           :: ql
 C
 C.. Local Scalars ..
-      integer i,LC,LR,niv,npr,nprocs
+      integer i,LC,LR,niv
       real dsvar,SI,siic,siis,siir
 C
 C ... Executable Statements ...
@@ -975,10 +991,11 @@ C
 C
 C--sh-000831      EPS1 = 1.   E-06
 C      UNITY = 1.
-      npr = 1
-      nprocs = 1
       niv = ni + ivac
-      do i = npr,niv,nprocs
+!$omp parallel do if (igreen .eq. 0) default(shared)
+!$omp& num_threads(min(niv,omp_get_max_threads()))
+!$omp& private(i,lc,lr,dsvar,si,siic,siis,siir) schedule(static)
+      do i = 1,niv
         dsvar = -ni*(s(i)-s(i-1))
 C     SIGN OF dsvar IS NEGATIVE BECAUSE JACOBIAN IS NEGATIVE.
 C      EPS2 = unity
@@ -1081,6 +1098,7 @@ C     MATRIX ELEMENTS ON OUTERMOST FLUX SURFACE(for fixed boundary case)
         end if
 C
       end do
+!$omp end parallel do
 C
 C
 C

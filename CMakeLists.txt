@@ -9,6 +9,11 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
+option(TERPSICHORE_ENABLE_OPENMP "Enable OpenMP matrix assembly" ON)
+if(TERPSICHORE_ENABLE_OPENMP)
+  find_package(OpenMP REQUIRED COMPONENTS Fortran)
+endif()
+
 add_executable(tpr_ap
   srcs/tpr_modules_ap.f
   srcs/materp_ap.f
@@ -27,11 +32,16 @@ target_compile_options(tpr_ap PRIVATE
   -fallow-argument-mismatch
   -fbacktrace
   -fbounds-check
+  -Warray-temporaries
 )
+if(TERPSICHORE_ENABLE_OPENMP)
+  target_link_libraries(tpr_ap PRIVATE OpenMP::OpenMP_Fortran)
+endif()
 
 add_executable(vmecv92terps srcs/vmecv92terps.f90)
 target_compile_options(vmecv92terps PRIVATE
   -fbacktrace
+  -Warray-temporaries
   $<$<CONFIG:Debug>:-fcheck=all>
 )
 
@@ -45,6 +55,13 @@ if(BUILD_TESTING)
             $<TARGET_FILE:tpr_ap>
   )
   set_tests_properties(equilibrium_input PROPERTIES TIMEOUT 120)
+  add_test(
+    NAME stability_safety_controls
+    COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_safety_controls.py
+            $<TARGET_FILE:tpr_ap>
+  )
+  set_tests_properties(stability_safety_controls PROPERTIES TIMEOUT 60)
   add_test(
     NAME vmecv92terps_input
     COMMAND ${Python3_EXECUTABLE}

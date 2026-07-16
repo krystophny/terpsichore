@@ -208,13 +208,6 @@ C-----------------------------------------------------------------------
      &        sigbs,bjacs,gparp,gperp,sigmab,taub,parkur,parjp,curfac,
      &        gssl,gstl,gttl,fbjac,ftpp,fppp,cip,cjp,WP,WK,modelk)
 C
-       deallocate(r     , z   , phv  , rs    , zs     , rt   , zt   , rp
-     &           ,zp    , gssl, gstl , gttl  , sigbs  , bjac , bjacs, s
-     &           ,pth   , fpp , ftp  , fppp  , ftpp   , pp   , cj   , ci
-     &           ,cip   , cjp , lfrz , aiota , pvp    , pvpi , am   , ql
-     &           ,parkur,gparp, gperp, sigmab, taub   , fbjac, parjp
-     &           ,ms    , ns  ,mb    , nb    ,glm     ,vp     )
-C
 C-----------------------------------------------------------------------
 C
 C     RECPER: RECONSTRUCTS COMPONENTS OF DISPLACEMENTS IN R, Z AND
@@ -255,6 +248,12 @@ C
 C-----------------------------------------------------------------------
 C
       end do
+      deallocate(r     , z   , phv  , rs    , zs     , rt   , zt   , rp
+     &           ,zp    , gssl, gstl , gttl  , sigbs  , bjac , bjacs, s
+     &           ,pth   , fpp , ftp  , fppp  , ftpp   , pp   , cj   , ci
+     &           ,cip   , cjp , lfrz , aiota , pvp    , pvpi , am   , ql
+     &           ,parkur,gparp, gperp, sigmab, taub   , fbjac, parjp
+     &           ,ms    , ns  ,mb    , nb    ,glm     ,vp     )
       deallocate (
      &     BT1,BT2,
      &     BTY1,BTY2,

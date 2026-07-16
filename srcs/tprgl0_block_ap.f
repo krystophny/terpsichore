@@ -163,7 +163,6 @@ C
       use triggs
       use auxsta
       use stamat
-      use cotska
       use staxtr
 C
       save
@@ -196,10 +195,6 @@ C
 C... FORMERLY Variables in Common Block /staxtr/ ...
       allocate ( bBL(LMNS,LMNS,NvI),bBU(LMNS,LMNS,NvI),stat=ierr23)
 !      common /staxtr/ bBL,bBU
-C
-C... FORMERLY Variables in Common Block /COTSKA/ ...
-      allocate (cna(6,0:lssd),cnb(6,0:lssd),stat=ierr8)
-!      common /COTSKA/ cna,cnb
       end subroutine TPRALLOC_A
 CDIRD NOLIST
 !
@@ -369,7 +364,6 @@ C
       mm = 3
       nmin = 0
       nmax = 0
-      nprocs = 1
  1000 format (15x,a8,//)
 C      READ (5,1000) zdat(3)
       read (iunit_in,1000) zdat3
@@ -1099,7 +1093,7 @@ C                      CRETIZATION, EQUILIBRIUM QUANTITIES (S.A.).
 C             INTERPOLATES R/Z TO HALF INTEGER GRID.
 C
 C-----------------------------------------------------------------------
-      call mtaskl(ni,njk,lmnv,lmnl,lss,nper,nprocs,mmaxdf,nmaxdf,llampr
+      call mtaskl(ni,njk,lmnv,lmnl,lss,nper,mmaxdf,nmaxdf,llampr
      &          ,dtdp,s,ftp,fpp,civ,cjv,vvp,wmagv,mx,ml,nl,pol,tor,fr,fz
      &          ,frv,fzv,fvl,fvli,tcos,tsin,tsss,r,z,zv,zvt,rvq,rvqt
      &          ,vjac,vl,  gttv,gtpv,gppv,vbp,vbt,vbsq,tsc,lsx,lmnb,vlt
@@ -1428,6 +1422,11 @@ C
       IF (lscreen_trp) write (6,1006) NEV, NITMAX, AL0, EPSPAM, IGREEN,
      & MPINIT
       write (iunit_16,1006) NEV, NITMAX, AL0, EPSPAM, IGREEN, MPINIT
+      if (NEV .gt. 1) then
+        write (6,1016) NEV
+        write (iunit_16,1016) NEV
+        error stop 1
+      end if
 !
       if (MODELK ==3) then
       IF (lscreen_trp) write (6,1007) MODELK
@@ -1452,6 +1451,8 @@ C
      & WITH REDUCED KINETIC ENERGY: modelk = ',i2)
  1015 format(/////,4x,'MODELK CHOSEN INCORRECTLY IN INPUT FILE:
      & SHOULD BE 0, 1, 2 or 3 INSTEAD OF : modelk = ',i2)
+ 1016 format(/,'TERPSICHORE INPUT ERROR: NEV=',i6,
+     &' is unsupported; use NEV=1 and separate AL0 shifts')
 C
       if (mod(nper,nsta) .ne. 0) then
  991    format (
@@ -1510,16 +1511,14 @@ C
           nxdif = ns(lc) - ns(lr)
           if (mod(nxdif,nper) .eq. 0) then
             nxdifr = nxdif / nper
+            if (mxdif.lt.-mmaxdf .or. mxdif.gt.mmaxdf .or.
+     &          nxdifr.lt.-nmaxdf .or. nxdifr.gt.nmaxdf) goto 1000
             if (lfx(mxdif,nxdifr) .le. 0) then
               lfx(mxdif,nxdifr) = 1
               lss = lss + 1
               msx(lss) = mxdif
               nsx(lss) = nxdif
               lsx(mxdif,nxdifr,0) = lss
-!              if (mxdif.lt.-55 .or. mxdif.gt.263 .or. nxdifr.lt.-42 .or.
-!     &            nxdifr.gt.42) goto 1000
-               if (mxdif.lt.-mmaxdf .or. mxdif.gt.mmaxdf .or.
-     &            nxdifr.lt.-nmaxdf .or. nxdifr.gt.nmaxdf) goto 1000
             end if
           end if
         end do
@@ -1530,16 +1529,14 @@ C
           nxdif = ns(lc) + ns(lr)
           if (mod(nxdif,nper) .eq. 0) then
             nxdifr = nxdif / nper
+            if (mxdif.lt.-mmaxdf .or. mxdif.gt.mmaxdf .or.
+     &          nxdifr.lt.-nmaxdf .or. nxdifr.gt.nmaxdf) goto 1000
             if (lfx(mxdif,nxdifr) .le. 0) then
               lfx(mxdif,nxdifr) = 1
               lss = lss + 1
               msx(lss) = mxdif
               nsx(lss) = nxdif
               lsx(mxdif,nxdifr,0) = lss
-!              if (mxdif.lt.-55 .or. mxdif.gt.263 .or. nxdifr.lt.-42 .or.
-!     &            nxdifr.gt.42) goto 1000
-               if (mxdif.lt.-mmaxdf .or. mxdif.gt.mmaxdf .or.
-     &            nxdifr.lt.-nmaxdf .or. nxdifr.gt.nmaxdf) goto 1000
             end if
           end if
         end do
@@ -1573,7 +1570,8 @@ C
       return
  1013 format ('mxdif=',i6,'  or nxdifr=',i6,'  out of range')
  1000 IF (lscreen_trp) write (6,1013) mxdif, nxdifr
-      stop
+      write (iunit_16,1013) mxdif, nxdifr
+      error stop 1
 C--sh-000831      RETURN
 C
       end subroutine stabin
@@ -1594,7 +1592,6 @@ C
       use bderiv
       use stamat
       use auxsta
-      use cotska
       use staxtr
 C
 C.. Implicits ..
@@ -1622,7 +1619,7 @@ C
      &            cjp,pp,ql,ms,ns,lsx,bjac,bjacs,gssu,sigbs,gparp,gperp,
      &            sigmab,taub,pphotj,parjp,parkur,gssl,gstl,gspl,gttl,
      &            gtpl,gppl,tss,tsc,C0,C1,C2,C3,C4,C5,C6,C7,c8,c9,c10,
-     &            c11,cna,cnb,modelk)
+     &            c11,modelk)
 C
       call LHSMAT(ni,ivac,lmns,llhspr,s,ftp,fpp,ftpp,fppp,ci,cj,ql,
      &            ms,ns,c0,c1,c2,c3,c4,c5,c6,c9,a,b,c,d,e,f,g,h,bl,bu,
@@ -1645,7 +1642,7 @@ C
           end do
         end do
       end do
-      deallocate (C0, C1, C2, C3, C4, C5, C6, C9, C11, CNA,CNB, BBU,BBL)
+      deallocate (C0, C1, C2, C3, C4, C5, C6, C9, C11, BBU, BBL)
       deallocate (gtpl, gppl, gspl, gssu, tss, tsc, PPHOTJ, LSX)
       end subroutine mtaska
 C----------------------------------------------------------------------C
