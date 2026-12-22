@@ -808,10 +808,10 @@ Cmxm      do 246 lc=1,lmns
             do lr = 1,lss
               cnb(1,lr) = cnb(1,lr) + a1(jk)*tss(lr,jk)
               cnb(3,lr) = cnb(3,lr) + a4(jk)*tss(lr,jk)
-              cnb(4,lr) = cnb(4,lr) + a10(jk)*tss(lr,jk)
+              cnb(4,lr) = cnb(4,lr) + a10(jk)*tsc(lr,jk)
               cnb(2,lr) = cnb(2,lr) + a3(jk)*tsc(lr,jk)
               cnb(5,lr) = cnb(5,lr) + a8(jk)*tsc(lr,jk)
-              cnb(6,lr) = cnb(6,lr) + a11(jk)*tsc(lr,jk)
+              cnb(6,lr) = cnb(6,lr) + a11(jk)*tss(lr,jk)
             end do
           end do
 C
