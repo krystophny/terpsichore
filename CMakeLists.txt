@@ -76,4 +76,11 @@ if(BUILD_TESTING)
             $<TARGET_FILE:tpr_ap>
   )
   set_tests_properties(geometric_current_reconstruction PROPERTIES TIMEOUT 120)
+  add_test(
+    NAME physical_kinetic_energy
+    COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_physical_kinetic_energy.py
+            $<TARGET_FILE:tpr_ap>
+  )
+  set_tests_properties(physical_kinetic_energy PROPERTIES TIMEOUT 300)
 endif()
