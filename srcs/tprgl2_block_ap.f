@@ -259,7 +259,7 @@ C  15.12.89        LAST MODIFICATION 16.02.94     UHS: extint DATA D
 C-----------------------------------------------------------------------
 C
       subroutine extint(ni,njk,lmnb,mm,nmin,nmax,nper,lmetpr,rplmin,mb,
-     &                  nb,lfrz,tsin,tcos,ri,zi,phvi,fr,fz,fphv,fri,fzi,
+     &                  nb,tsin,tcos,ri,zi,phvi,fr,fz,fphv,fri,fzi,
      &                  fphvi)
 C
 C      INTERPOLATION TO INTEGER GRID FOR FRI, FZI AND FPHVI
@@ -267,11 +267,11 @@ C
 C
 C.. Implicits ..
       USE tpr_param, ONLY: iunit_16, lscreen_trp
+      use triggs, only: lfrz
       implicit none
 C
 C.. Formal Arguments ..
-      integer nmin,nmax,njk,lmnb,ni,mm,nper,lmetpr,mb(*),nb(*),
-     &        lfrz(0:36,nmin:nmax)
+      integer nmin,nmax,njk,lmnb,ni,mm,nper,lmetpr,mb(*),nb(*)
       real rplmin,tsin(njk,*),tcos(njk,*),ri(njk,0:*),zi(njk,0:*),
      &     phvi(njk,0:*),fr(lmnb,*),fz(lmnb,*),fphv(lmnb,*),
      &     fri(lmnb,0:*),fzi(lmnb,0:*),fphvi(lmnb,0:*)
@@ -546,7 +546,7 @@ C
       subroutine BOPHYS(ni,njk,lmnb,lmnb0,mm,nmin,nmax,lcurrf,lvmtpr,
      &                  lpress,rplmin,djp,dtdp,s,ftp,fpp,ftpp,fppp,ci,
      &                  cj,cip,cjp,pp,wmag,vp,cipi,cjpi,pvpi,pth,ppi,
-     &                  equi,civ,cjv,vvp,mb,nb,tsin,tcos,lfrz,gttl,gtpl,
+     &                  equi,civ,cjv,vvp,mb,nb,tsin,tcos,gttl,gtpl,
      &                  gppl,gssu,gstl,gspl,bjac,bjacs,vjac,sigbs,bp,bt,
      &                  bsq,fri,fbjac,fgparp,fsigbs,fphv,fbsq,glm,
      &                  bgradg,gparp,parpav,parpvi,sigmab,taub,gperp,
@@ -560,11 +560,11 @@ C
 C
 C.. Implicits ..
       USE tpr_param, ONLY: iunit_16, lscreen_trp
+      use triggs, only: lfrz
       implicit none
 C
 C.. Formal Arguments ..
       integer :: njk,nmin,nmax,lmnb,lmnb0,ni,mm,lcurrf,lvmtpr,lpress
-      integer, dimension(0:36,nmin:nmax) :: lfrz
       real, dimension(ni)  :: ci   ,cj    ,cip    ,cjp    ,pp    ,wmag
      &                       ,vp   ,cipi  ,cjpi   ,pvpi   ,pth   ,ppi
      &                       ,equi ,civ   ,cjv    ,vvp
@@ -870,6 +870,7 @@ C
         IF (LCURRF == 9) THEN      !INITIALISATION FOR GEOMETRIC CONSTRUCTION OF CURRENTS
         do JK = 1,NJK
           GSSU(JK,I) = T7*SIGMAB(JK,I)*GTTL(JK,I) - T8
+          SIGBS(JK,I) = 0.
           TAUB(JK,I) = 0.
           PPHOTJ(JK,I) = 0.
           PARKUR(JK,I) = 0.
@@ -891,6 +892,7 @@ C
             PMN         = MB(L) * FPP(I) - NB(L) * FTP(I)
         IF (LCURRF == 9) THEN      !GEOMETRIC CONSTRUCTION OF CURRENTS
           do JK = 1,NJK
+            SIGBS(JK,I) = SIGBS(JK,I) + FSIGBS(L,I)     * TSIN(JK,L)
             PPHOTJ(JK,I)= PPHOTJ(JK,I)- PMN * (FGPARP(L,I)-FGPERP(L,I))
      &                                                  * TSIN(JK,L)
             TAUB(JK,I)  = TAUB(JK,I)  + FTAUB(L,I)      * TCOS(JK,L)

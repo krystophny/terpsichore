@@ -35,7 +35,8 @@ CLEARFLAGS =
 #FFLAGS = -w -r8 -i4 -O3 -xT
 #FFLAGS = -fdefault-real-8 -O3
 #FFLAGS = -fdefault-real-8 -O3 -fallow-argument-mismatch   #For MAC
-FFLAGS = -fdefault-real-8 -O3 -fbacktrace -Wno-argument-mismatch -fbounds-check #T1E
+FFLAGS = -fdefault-real-8 -O3 -fbacktrace -Wno-argument-mismatch \
+	-fbounds-check -fopenmp -Warray-temporaries #T1E
 # linker
 LD = ${F90}
 
@@ -79,6 +80,8 @@ OBJS = 	tpr_modules_ap.o \
 ${EXEC} : ${OBJS}
 	${LD} ${CLEARFLAGS} -o ${EXEC} ${LDFLAGS} ${OBJS} ${LIBRARY}
 
+$(filter-out tpr_modules_ap.o,$(OBJS)): tpr_modules_ap.o
+
 # General rule
 .f.o :
 	${F90} ${CLEARFLAGS} -c ${FINL} ${FFLAGS} $<
@@ -102,7 +105,7 @@ tprgl2_block_ap.o: tprgl2_block_ap.f
 tprgl3.module_ap.o: tprgl3.module_ap.f
 	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
 
-tprgl5_block_ap.o: tprgl5_block_ap.f
+tprgl5_block_ap.o: tprgl5_block_ap.f tpr_modules_ap.o
 	${F90} ${CLEARFLAGS} -c ${FHOPT} ${FFLAGS} $<
 
 pamera_block_24.o: pamera_block_24.f

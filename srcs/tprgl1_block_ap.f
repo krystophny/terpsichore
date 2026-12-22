@@ -91,15 +91,13 @@ C
 C.. Formal Arguments ..
       integer njk,lmnv,lmnb,ni,nj,nper
       integer, dimension(lmnv)   :: mx, nx
-      real, dimension(lmnb,0:ni) :: fvjac
-      real, dimension(lmnv,0:ni) :: frv ,fzv  ,fsigmv     ,ftauv,fparpv,
-     &                              fperpv
+      real, dimension(lmnv,0:ni) :: frv ,fzv  ,fvjac      ,fsigmv,ftauv,
+     &                              fparpv,fperpv
       real, dimension(njk,0:ni)  :: r   ,z    ,ri    ,zi   ,phvi ,vjac ,
      &                              rv  ,zv   ,rvt   ,rvp  ,zvt  ,zvp  ,
      &                              rvq ,rvqt ,sigmav,tauv ,parpv,perpv,
      &                              gttv,gtpv ,gppv
-!     real, dimension(njk,ni)    :: tcos,tsin
-      real, dimension(njk,lmnb)  :: tcos,tsin
+      real, dimension(njk,*)     :: tcos,tsin
       real                       :: tpi ,dph
 C
 C.. Local Scalars ..
@@ -183,7 +181,7 @@ C-----------------------------------------------------------------------
 C  17.11.89        LAST MODIFICATION 15.06.16     UHS: mtaskl DATA   D
 C-----------------------------------------------------------------------
 C
-      subroutine mtaskl(ni,njk,lmnv,lmnl,lss,nper,nprocs,mmaxdf,nmaxdf,
+      subroutine mtaskl(ni,njk,lmnv,lmnl,lss,nper,mmaxdf,nmaxdf,
      &                  llampr,dtdp,s,ftp,fpp,civ,cjv,vvp,wmagv,mx,ml,nl
      &                 ,pol,tor,fr,fz,frv,fzv,fvl,fvli,tcos,tsin,tsss,r,
      &                  z,zv,zvt,rvq,rvqt,vjac,vl,gttv,gtpv,gppv,vbp,vbt
@@ -197,7 +195,7 @@ C.. Implicits ..
       implicit none
 C
 C.. Formal Arguments ..
-      integer lmnv,lmnb,njk,lss,lmnl,ni,nper,nprocs,llampr,mx(*),ml(*),
+      integer lmnv,lmnb,njk,lss,lmnl,ni,nper,llampr,mx(*),ml(*),
      &     nl(*),mmaxdf,nmaxdf,lsx(-mmaxdf:mmaxdf,-nmaxdf:nmaxdf,0:1)
 !     &        nl(*),lsx(-55:263,-42:42,0:1)
 !     &        nl(*),lsx(-36:72,-42:42,0:1)
@@ -222,7 +220,7 @@ C
 C     COMPUTE R/Z ON THE HALF INTEGER GRID.
 C
 C      do 10 l = 1,lmnv
-      call intext(ni,njk,lmnv,mx,fr,fz,frv,fzv,tcos,tsin,r,z)
+      call intext(ni,njk,lmnv,mx,frv,fzv,tcos,tsin,r,z)
 C 10   continue
 C
 C     PREPARE COEFFICIENTS FOR LAMBDA CALCULATION.
@@ -236,7 +234,7 @@ C
 C      do 30 i = 1,ni
 C 30   continue
 C
-      call lamcal_trp(ni,njk,lmnl,lss,nper,nprocs,mmaxdf,nmaxdf,llampr,
+      call lamcal_trp(ni,njk,lmnl,lss,nper,mmaxdf,nmaxdf,llampr,
      &            dtdp,s,ftp,fpp,civ,cjv,vvp,wmagv,ml,nl,fvl,fvli,tcos,
      &            tsin,tsss,zv,zvt,rvq,rvqt,vjac,vl,gttv,gtpv,gppv,vbp,
      &            vbt,vbsq,tsc,lsx,lmnb,vlt,vlp,psivt,psivp,sigmav,
@@ -246,7 +244,7 @@ C-----------------------------------------------------------------------
 C  31.05.88        LAST MODIFICATION 01.02.94     UHS: INTEXT DATA   D
 C-----------------------------------------------------------------------
 C
-      subroutine INTEXT(ni,njk,lmnv,mx,fr,fz,frv,fzv,tcos,tsin,r,z)
+      subroutine INTEXT(ni,njk,lmnv,mx,frv,fzv,tcos,tsin,r,z)
 C
 C
 C.. Implicits ..
@@ -254,12 +252,12 @@ C.. Implicits ..
 C
 C.. Formal Arguments ..
       integer lmnv,njk,ni,mx(*)
-      real fr(lmnv,*),fz(lmnv,*),frv(lmnv,0:*),fzv(lmnv,0:*),
-     &     tcos(njk,*),tsin(njk,*),r(njk,0:*),z(njk,0:*)
+      real frv(lmnv,0:*),fzv(lmnv,0:*),tcos(njk,*),tsin(njk,*),
+     &     r(njk,0:*),z(njk,0:*)
 C
 C.. Local Scalars ..
       integer I,JK,l
-      real fim,fip
+      real fim,fip,fr_half,fz_half
 C
 C ... Executable Statements ...
 C
@@ -269,29 +267,25 @@ C
 C     INTERPOLATE FOURIER AMPL.
 C
       do l = 1,lmnv
-        if (MX(L) .eq. 0) then
-          FR(L,1) = 0.5 * (FRV(L,1)+FRV(L,0))
-          FZ(L,1) = 0.5 * (FZV(L,1)+FZV(L,0))
-        else
-          fim = 0.5**(mx(l)/2.)
-          FR(L,1) = fim * FRV(L,1)
-          FZ(L,1) = fim * FZV(L,1)
-        end if
-C
-        do I = 2,NI
-C
-          fip = 0.5 * ((I-.5)/(I))**(MX(L)/2.)
-          fim = 0.5 * ((I-.5)/(I-1))**(MX(L)/2.)
-          FR(L,I) = fip*FRV(L,I) + fim*FRV(L,I-1)
-          FZ(L,I) = fip*FZV(L,I) + fim*FZV(L,I-1)
-        end do
-C
-C     REAL SPACE
-C
         do I = 1,NI
+          if (I .eq. 1) then
+            if (MX(L) .eq. 0) then
+              fr_half = 0.5 * (FRV(L,1)+FRV(L,0))
+              fz_half = 0.5 * (FZV(L,1)+FZV(L,0))
+            else
+              fim = 0.5**(mx(l)/2.)
+              fr_half = fim * FRV(L,1)
+              fz_half = fim * FZV(L,1)
+            end if
+          else
+            fip = 0.5 * ((I-.5)/(I))**(MX(L)/2.)
+            fim = 0.5 * ((I-.5)/(I-1))**(MX(L)/2.)
+            fr_half = fip*FRV(L,I) + fim*FRV(L,I-1)
+            fz_half = fip*FZV(L,I) + fim*FZV(L,I-1)
+          end if
           do JK = 1,NJK
-            R(JK,I) = R(JK,I) + TCOS(JK,L)*FR(L,I)
-            Z(JK,I) = Z(JK,I) + TSIN(JK,L)*FZ(L,I)
+            R(JK,I) = R(JK,I) + TCOS(JK,L)*fr_half
+            Z(JK,I) = Z(JK,I) + TSIN(JK,L)*fz_half
           end do
         end do
 C
@@ -336,7 +330,7 @@ C-----------------------------------------------------------------------
 C  17.11.89        LAST MODIFICATION 11.04.24     UHS: lamcal DATA   D
 C-----------------------------------------------------------------------
 C
-      subroutine lamcal_trp(ni,njk,lmnl,lss,nper,nprocs,mmaxdf,nmaxdf,
+      subroutine lamcal_trp(ni,njk,lmnl,lss,nper,mmaxdf,nmaxdf,
      &                  llampr,dtdp,s,ftp,fpp,civ,cjv,vvp,wmagv,ml,nl,
      &                  fvl,fvli,tcos,tsin,tsss,zv,zvt,rvq,rvqt,vjac,vl,
      &                  gttv,gtpv,gppv,vbp,vbt,vbsq,tsc,lsx,lmnb,vlt,
@@ -352,7 +346,7 @@ C.. Implicits ..
       implicit none
 C
 C.. Formal Arguments ..
-      integer lmnb,njk,lss,lmnl,ni,nper,nprocs,llampr,ml(*),nl(*),
+      integer lmnb,njk,lss,lmnl,ni,nper,llampr,ml(*),nl(*),
      &     mmaxdf,nmaxdf,lsx(-mmaxdf:mmaxdf,-nmaxdf:nmaxdf,0:1)
 !     &        lsx(-55:263,-42:42,0:1)
 !     &        lsx(-36:72,-42:42,0:1)
@@ -381,7 +375,6 @@ C
 C     COMPUTE VJAC ETC and geometrical factors ON HALFGRID
 C
 Cpara      DO 200 I = NI,1,-1
-Cpara      DO 300 I = npr,NI,nprocs
       do i = 1,ni
 C
         tsi = 1. / (s(i)-s(i-1))
@@ -622,9 +615,9 @@ C-----------------------------------------------------------------------
 C  15.12.89        LAST MODIFICATION 29.04.24     UHS: vforce DATA D
 C-----------------------------------------------------------------------
 C
-      subroutine vforce(ni,njk,lmnb,nmin,nmax,ivac,mmaxdf,nmaxdf,lmeshv,
+      subroutine vforce(ni,njk,lmnb,nmin,nmax,ivac,lmeshv,
      &                  dsvac,s,vvp,ftp,fpp,civ,cjv,civp,cjvp,pth,pvpi,
-     &                  equiv,pvp,mb,nb,pol,tor,tcos,tsin,lfrz,rpvi,vpvi
+     &                  equiv,pvp,mb,nb,pol,tor,tcos,tsin,rpvi,vpvi
      &                 ,zpvi,rtpvi,vtpvi,ztpvi,rppvi,vppvi,zppvi,rspvi,
      &                  vspvi,zspvi,rstpvi,vstpvi,zstpvi,rsppvi,vsppvi,
      &                  zsppvi,parpvi,parpav)
@@ -635,13 +628,11 @@ C
 C
 C.. Implicits ..
       USE tpr_param, ONLY: iunit_16, lscreen_trp
+      use triggs, only: lfrz
       implicit none
 C
 C.. Formal Arguments ..
-      integer njk,nmin,nmax,ni,lmnb,ivac,mmaxdf,nmaxdf,mb(*),nb(*)
-     &       ,lfrz(0:55,nmin:nmax),lmeshv
-     &
-!     &        lfrz(0:36,nmin:nmax)
+      integer njk,nmin,nmax,ni,lmnb,ivac,mb(*),nb(*),lmeshv
       real dsvac,s(0:*),vvp(*),ftp(*),fpp(*),civ(*),cjv(*),civp(*),
      &     cjvp(*),pth(*),pvpi(*),equiv(*),pvp(*),pol(*),tor(*),
      &     tcos(njk,*),tsin(njk,*),rpvi(*),vpvi(*),zpvi(*),rtpvi(*),

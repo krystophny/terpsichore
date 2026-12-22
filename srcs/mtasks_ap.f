@@ -201,19 +201,12 @@ C     PARVEC: COMPUTES FOURIER AMPLITUDES OF THE COMPONENT OF THE
 C             DISPLACEMENT VECTOR PARALLEL TO B
 C
 C-----------------------------------------------------------------------
-       call PARVEC(ni,nvi,lmns,nsta,mms,nsmin,nsmax,mmaxdf,nmaxdf,mpinit
-     &       ,lfrz,ms,ns,lefcpl,nper,nj,nk,njk,lmnb,mb,nb,omega2,xplo,
+       call PARVEC(ni,nvi,lmns,nsta,mms,nsmin,nsmax,mpinit,ms,ns,lefcpl,
+     &       nper,nj,nk,njk,lmnb,mb,nb,omega2,xplo,
      &        pth,aiota,wpsi,am,pvp,pvpi,ftp,ql,xi,eta,rmu,c7,c8,c10,
      &        parity,s,fpp,cj,ci,pp,r,z,phv,rs,zs,rt,zt,rp,zp,bjac,
      &        sigbs,bjacs,gparp,gperp,sigmab,taub,parkur,parjp,curfac,
      &        gssl,gstl,gttl,fbjac,ftpp,fppp,cip,cjp,WP,WK,modelk)
-C
-       deallocate(r     , z   , phv  , rs    , zs     , rt   , zt   , rp
-     &           ,zp    , gssl, gstl , gttl  , sigbs  , bjac , bjacs, s
-     &           ,pth   , fpp , ftp  , fppp  , ftpp   , pp   , cj   , ci
-     &           ,cip   , cjp , lfrz , aiota , pvp    , pvpi , am   , ql
-     &           ,parkur,gparp, gperp, sigmab, taub   , fbjac, parjp
-     &           ,ms    , ns  ,mb    , nb    ,glm     ,vp     )
 C
 C-----------------------------------------------------------------------
 C
@@ -255,6 +248,12 @@ C
 C-----------------------------------------------------------------------
 C
       end do
+      deallocate(r     , z   , phv  , rs    , zs     , rt   , zt   , rp
+     &           ,zp    , gssl, gstl , gttl  , sigbs  , bjac , bjacs, s
+     &           ,pth   , fpp , ftp  , fppp  , ftpp   , pp   , cj   , ci
+     &           ,cip   , cjp , lfrz , aiota , pvp    , pvpi , am   , ql
+     &           ,parkur,gparp, gperp, sigmab, taub   , fbjac, parjp
+     &           ,ms    , ns  ,mb    , nb    ,glm     ,vp     )
       deallocate (
      &     BT1,BT2,
      &     BTY1,BTY2,
